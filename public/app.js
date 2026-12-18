@@ -113,12 +113,18 @@
 
   // ───────────────────────────── 설정 · 광고 · Turnstile ─────────────────────────────
 
+  function slotIdOf(slot) {
+    if (!slot) return '';
+    return typeof slot === 'string' ? slot : String(slot.id || '');
+  }
+
   function cfgSlotEnabled(slotName) {
     const cfg = (state.cfg && state.cfg.adsense) || (window.RANK_CONFIG && window.RANK_CONFIG.adsense);
     if (!cfg || !cfg.enabled) return false;
-    const slot = cfg.slots && cfg.slots[slotName];
-    if (!slot || !slot.id) return false;
-    return !PLACEHOLDER_SLOT_RE.test(String(slot.id));
+    // /api/config는 슬롯 ID 문자열, index.html RANK_CONFIG는 {id, format, layout} 객체를 쓴다 — 둘 다 허용
+    const id = slotIdOf(cfg.slots && cfg.slots[slotName]);
+    if (!id) return false;
+    return !PLACEHOLDER_SLOT_RE.test(id);
   }
 
   function activateAd(containerId) {
