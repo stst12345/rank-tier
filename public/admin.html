@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>관리자 — 티어메이커</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231b1a17'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="admin.css?v=20261218a">
+</head>
+<body>
+
+<!-- 로그인 화면 -->
+<section class="login-view" id="login-view">
+  <form class="login-card" id="login-form" novalidate>
+    <div class="login-badge" aria-hidden="true">🏆</div>
+    <h1>티어메이커 관리자</h1>
+    <p class="login-sub">댓글 관리와 통계 확인을 위해 로그인해 주세요.</p>
+    <div class="field">
+      <label for="admin-username">아이디</label>
+      <input type="text" id="admin-username" name="username" autocomplete="username" placeholder="관리자 아이디" required>
+    </div>
+    <div class="field">
+      <label for="admin-password">비밀번호</label>
+      <input type="password" id="admin-password" name="password" autocomplete="current-password" placeholder="관리자 비밀번호" required>
+    </div>
+    <p class="form-error" id="login-error" role="alert" hidden></p>
+    <button type="submit" class="btn btn-ink btn-block" id="login-submit">로그인</button>
+    <a class="back-link" href="/">← 티어메이커로 돌아가기</a>
+  </form>
+</section>
+
+<!-- 관리자 앱 -->
+<div class="admin-app" id="admin-app" hidden>
+  <header class="admin-top">
+    <div class="admin-top-inner">
+      <div class="admin-brand">
+        <span class="brand-badge" aria-hidden="true">🏆</span>
+        <div><strong>티어메이커 관리자</strong><small>댓글 관리 · 통계</small></div>
+      </div>
+      <nav class="admin-tabs" aria-label="관리자 메뉴">
+        <button type="button" class="tab-btn is-active" data-tab="dashboard">📊 대시보드</button>
+        <button type="button" class="tab-btn" data-tab="comments">💬 댓글 관리</button>
+        <button type="button" class="tab-btn" data-tab="topics">🏆 주제 관리</button>
+      </nav>
+      <div class="admin-top-actions">
+        <span class="who" id="admin-who">관리자</span>
+        <button type="button" class="btn btn-sm btn-ghost" id="refresh-btn">↻ 새로고침</button>
+        <button type="button" class="btn btn-sm btn-red" id="logout-btn">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <!-- 대시보드 -->
+    <section class="tab-panel" id="tab-dashboard">
+      <div class="panel-head">
+        <div>
+          <h2>통계 대시보드</h2>
+          <p class="panel-sub" id="dash-updated">불러오는 중…</p>
+        </div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="dash-grid">
+        <section class="card">
+          <h3>최근 7일 참여 추이</h3>
+          <div class="trend-legend"><span class="lg teal">티어 제출</span><span class="lg coral">댓글</span><span class="lg amber">항목 점수</span></div>
+          <div class="trend" id="trend-chart"></div>
+          <table class="mini-table" id="trend-table">
+            <thead><tr><th>날짜</th><th>티어 제출</th><th>댓글</th><th>항목 점수</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <section class="card">
+          <h3>인기 주제 TOP 10</h3>
+          <div class="table-wrap">
+            <table class="admin-table" id="top-topics-table">
+              <thead><tr><th>#</th><th>주제</th><th>참여</th><th>댓글</th><th>평균</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 댓글 관리 -->
+    <section class="tab-panel" id="tab-comments" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>댓글 관리</h2>
+          <p class="panel-sub">최신 댓글을 주제별·키워드로 찾고 숨김·복구·영구 삭제할 수 있어요.</p>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-chips" id="comment-status-chips">
+          <button type="button" class="fchip is-active" data-status="all">전체 <b id="cc-all">0</b></button>
+          <button type="button" class="fchip" data-status="visible">공개 <b id="cc-visible">0</b></button>
+          <button type="button" class="fchip" data-status="hidden">숨김 <b id="cc-hidden">0</b></button>
+          <button type="button" class="fchip" data-status="reported">신고됨 <b id="cc-reported">0</b></button>
+        </div>
+        <div class="filter-search">
+          <input type="search" id="comment-search" placeholder="댓글·닉네임·주제 검색" maxlength="60">
+          <button type="button" class="btn btn-sm btn-ink" id="comment-search-btn">검색</button>
+        </div>
+      </div>
+      <p class="result-count" id="comment-result-count"></p>
+      <div class="admin-list" id="admin-comment-list"></div>
+    </section>
+
+    <!-- 주제 관리 -->
+    <section class="tab-panel" id="tab-topics" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>주제 관리</h2>
+          <p class="panel-sub">주제를 고정(추천)·숨김·삭제할 수 있어요.</p>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-chips" id="topic-status-chips">
+          <button type="button" class="fchip is-active" data-status="all">전체 <b id="tc-all">0</b></button>
+          <button type="button" class="fchip" data-status="active">공개 <b id="tc-active">0</b></button>
+          <button type="button" class="fchip" data-status="hidden">숨김 <b id="tc-hidden">0</b></button>
+          <button type="button" class="fchip" data-status="deleted">삭제됨 <b id="tc-deleted">0</b></button>
+        </div>
+        <div class="filter-search">
+          <input type="search" id="topic-search" placeholder="주제 제목·설명 검색" maxlength="60">
+          <button type="button" class="btn btn-sm btn-ink" id="topic-search-btn">검색</button>
+        </div>
+      </div>
+      <p class="result-count" id="topic-result-count"></p>
+      <div class="table-wrap">
+        <table class="admin-table" id="admin-topics-table">
+          <thead><tr><th>주제</th><th>카테고리</th><th>항목</th><th>참여</th><th>댓글(숨김)</th><th>평균</th><th>상태</th><th>관리</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="admin.js?v=20261218a" defer></script>
+</body>
+</html>
