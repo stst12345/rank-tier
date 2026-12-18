@@ -7,7 +7,7 @@
 - 예정 주소: **https://rank.1yeol.com**
 - 스택: 정적 프론트엔드 + **Cloudflare Pages Functions(Workers API)** + **Cloudflare D1(SQLite)** + **Cloudflare Turnstile** + Google AdSense(placeholder 3슬롯) + 무료 검색 API(네이버 이미지·YouTube 캐시)
 - 서버비: **0원** (Cloudflare 무료 티어 전제)
-- **현재 상태: 로컬 제작·검증 완료 (2026-12-18)** — GitHub 푸시·Cloudflare 배포는 아직 하지 않음(브리프 지시대로 로컬 제작·검증·프리뷰 캡처까지).
+- **현재 상태: 라이브 배포 완료 (2026-12-18)** — https://rank.1yeol.com (Cloudflare Pages `rank-tier`·D1 `rank-tier-db`·Turnstile·애드센스 3슬롯·서치콘솔 등록). 운영 기록은 `work/deploy-log-2026-12-18-rank-tier.md`.
 
 ---
 
@@ -143,7 +143,7 @@ HTTP 400 검증/금칙어/Turnstile, 401 미로그인·자격 오류, 403 비밀
 
 ---
 
-## 6. 배포 TODO (이번 작업 범위 밖 — 메인 에이전트가 진행)
+## 6. 배포 체크리스트 (2026-12-18 완료 — `work/deploy-log-2026-12-18-rank-tier.md`)
 
 1. GitHub `stst12345/rank-tier` 공개 저장소 생성·푸시 → Cloudflare Pages 프로젝트 `rank-tier` 연결(빌드 없음, 출력 `public`, D1 바인딩 `DB`).
 2. `wrangler d1 create rank-tier-db` → `wrangler.toml`의 `database_id` 교체 → `schema.sql` → `seed.sql` 원격 적용.
