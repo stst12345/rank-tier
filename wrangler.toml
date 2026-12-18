@@ -6,11 +6,11 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "rank-tier-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "bf26631d-b1ee-4d78-8ca6-d4282d4d94c1"
 
 [vars]
 # Turnstile 위젯은 rank.1yeol.com 전용으로 새로 발급해 사이트 키를 넣는다(비밀 키는 Pages secret).
-TURNSTILE_SITE_KEY = ""
+TURNSTILE_SITE_KEY = "0x4AAAAAAG1UBrm33XIl9R07"
 # /admin 아이디 — 비밀번호(ADMIN_PASSWORD)는 Pages production secret으로만 둔다.
 ADMIN_USERNAME = "fly9496"
 # 위 확장 무료 API 키(NAVER_CLIENT_ID, NAVER_CLIENT_SECRET, YOUTUBE_API_KEY)는 모두 Pages secret으로만 둔다.
