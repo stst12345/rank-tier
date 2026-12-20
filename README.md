@@ -7,7 +7,7 @@
 - 예정 주소: **https://rank.1yeol.com**
 - 스택: 정적 프론트엔드 + **Cloudflare Pages Functions(Workers API)** + **Cloudflare D1(SQLite)** + **Cloudflare Turnstile** + Google AdSense(placeholder 3슬롯) + 무료 검색 API(네이버 이미지·YouTube 캐시)
 - 서버비: **0원** (Cloudflare 무료 티어 전제)
-- **현재 상태: 라이브 배포 완료 (2026-12-18)** — https://rank.1yeol.com (Cloudflare Pages `rank-tier`·D1 `rank-tier-db`·Turnstile·애드센스 3슬롯·서치콘솔 등록). 운영 기록은 `work/deploy-log-2026-12-18-rank-tier.md`.
+- **현재 상태: 라이브 배포 완료 (2026-12-18) · 다국어 EN/KR 적용 라이브 (2026-12-20)** — https://rank.1yeol.com · https://rank.1yeol.com/en/ (Cloudflare Pages `rank-tier`·D1 `rank-tier-db`·Turnstile·애드센스 3슬롯·서치콘솔 등록). 운영 기록은 `work/deploy-log-2026-12-18-rank-tier.md`, 다국어 배포 커밋 `57e98a2`.
 
 ---
 
