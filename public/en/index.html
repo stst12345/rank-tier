@@ -1,0 +1,589 @@
+<!doctype html>
+<!-- 영어 정적 페이지 — tools/build_en.py 가 public/index.html + public/i18n.js 로 생성 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1a17">
+<title>Tier Maker — Build an S–D Tier List by Drag & Tap, Save as Image | TierMaker</title>
+<meta name="description" content="Create your own tier list for Korean favorites — chicken brands, convenience-store snacks, ramen, OTT, and 2026 variety shows. Drag on desktop or tap once on mobile to place items from S to D, submit to compare with the live community average, and save or share your tier list as a PNG image for free.">
+<meta name="keywords" content="tier maker, tier list, tier list maker, Korean tier list, chicken brand tier list, convenience store snack tier, ramen tier, OTT tier, 2026 variety show tier, tier list image download, live average tier">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="google-adsense-account" content="ca-pub-3132562341790872">
+<link rel="canonical" href="https://rank.1yeol.com/en/">
+<link rel="alternate" hreflang="ko" href="https://rank.1yeol.com/">
+<link rel="alternate" hreflang="en" href="https://rank.1yeol.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://rank.1yeol.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="TierMaker">
+<meta property="og:title" content="Tier Maker — Build your tier list and compare with the live average!">
+<meta property="og:description" content="One drag or one tap to finish an S–D tier list. Submit and the community average tier opens right away — save and share it as a PNG image, free.">
+<meta property="og:url" content="https://rank.1yeol.com/en/">
+<meta property="og:image" content="https://rank.1yeol.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TierMaker — Live tier list maker">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tier Maker — Build your tier list and compare with the live average!">
+<meta name="twitter:description" content="From chicken and ramen to OTT and 2026 variety shows. Build an S–D tier list and save or share it as a PNG.">
+<meta name="twitter:image" content="https://rank.1yeol.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231b1a17'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=20261220a">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3132562341790872" crossorigin="anonymous"></script>
+<script>
+/* 애드센스 3슬롯 — rank.1yeol.com 전용 (2026-12-18 발급)
+   top 5876508473 디스플레이 / mid 8728380018 인아티클 / bottom 3476053339 멀티플렉스 */
+window.RANK_CONFIG = {
+  siteUrl: 'https://rank.1yeol.com',
+  adsense: {
+    client: 'ca-pub-3132562341790872',
+    enabled: true,
+    slots: {
+      top:    { id: '5876508473', format: 'auto',       layout: '' },
+      mid:    { id: '8728380018', format: 'fluid',      layout: 'in-article' },
+      bottom: { id: '3476053339', format: 'autorelaxed', layout: '' }
+    }
+  },
+  turnstile: { enabled: false, siteKey: '', testMode: false }
+};
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://rank.1yeol.com/en/#app",
+      "name": "TierMaker — Live tier list maker",
+      "url": "https://rank.1yeol.com/en/",
+      "applicationCategory": "EntertainmentApplication",
+      "applicationSubCategory": "Tier list maker & voting community",
+      "operatingSystem": "Web",
+      "inLanguage": "en",
+      "browserRequirements": "JavaScript-enabled browser",
+      "description": "A free tier list maker: arrange items from S to D for topics like chicken brands, convenience-store snacks, ramen, cafes, OTT services, and 2026 variety shows, then submit to compare with the community average tier item by item. Save your tier list as a PNG image or share it by link.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Drag and drop on desktop; tap a card on mobile to place it in S/A/B/C/D in one touch",
+        "Instant tier list image (PNG) download and link sharing",
+        "Community average tier and your pick comparison revealed right after submitting",
+        "16 seed topics plus create your own topic (auto-fetch items from Naver/YouTube search)",
+        "One-line comments, self-delete with a 4-digit password, reports, Turnstile spam protection",
+        "Three AdSense slots (top, in-article, bottom) and mobile optimization"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://rank.1yeol.com/en/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I use Tier Maker without signing up?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. No login or sign-up is needed. An anonymous key created by your browser is enough to submit tier lists and post comments, and you can delete your own comment with a 4-digit numeric password."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I place items on the tier list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On a computer, drag an item card onto the S, A, B, C, or D row. On mobile, tap a card once and then tap the S/A/B/C/D button that appears at the bottom — it's placed in one tap."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I save my tier list as an image?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Press the \"Save as PNG\" button on the tier board and an image with the title, S–D rows, items, and a rank.1yeol.com watermark is rendered in your browser and downloaded instantly. Nothing is uploaded to a server."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When can I see the overall average tier?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "As soon as you submit your tier list. For each item you'll see the community average grade and tier accumulated from S=5, A=4, B=3, C=2, D=1, along with how your pick differs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I create a new tier topic?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In \"Create new topic\" you can enter a title and items yourself, or pull items and images from Naver/YouTube search and pick at least four. Search results are cached so the same keyword doesn't repeatedly call external APIs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you block comment spam and ads?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We apply Cloudflare Turnstile verification, a banned-word and link filter, honeypots, and a limit of three comments per minute, and every comment has a Report button. Reported comments are reviewed by the operator and can be hidden, restored, or permanently deleted in the admin page."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="skip.link">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/en/" data-nav="home" aria-label="TierMaker home" data-i18n-aria-label="brand.aria">
+      <span class="brand-badge" aria-hidden="true">🏆</span>
+      <span class="brand-text"><strong data-i18n="brand.name">TierMaker</strong><small data-i18n="brand.tagline">Live Tier List Maker</small></span>
+    </a>
+    <nav class="topnav" aria-label="Main menu" data-i18n-aria-label="nav.aria">
+      <a href="#topics" data-nav="home" class="nav-link" data-i18n="nav.findTopics">Browse topics</a>
+      <button type="button" class="btn btn-ink btn-sm" id="open-create-top" data-i18n="nav.newTopic">＋ New topic</button>
+      <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Choose language" data-i18n-aria-label="nav.langAria">
+        <button type="button" class="lang-btn" data-lang="ko" aria-pressed="false" lang="ko">KR</button>
+        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true" lang="en">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══════════════ 홈 (주제 목록) ══════════════ -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="hero.eyebrow">LIVE TIER LIST MAKER</p>
+        <h1 data-i18n-html="hero.title">One drag, one tap.<br>Your picks, from <span class="hl">S to D</span>.</h1>
+        <p class="hero-sub" data-i18n-html="hero.sub">From chicken and ramen to OTT and 2026 variety shows. Build your tier list and the <strong>community average tier</strong> opens right away — save and share it as a <strong>PNG image</strong>, free.</p>
+        <div class="hero-search">
+          <label class="sr-only" for="topic-search" data-i18n="hero.searchLabel">Search topics</label>
+          <input type="search" id="topic-search" placeholder="What do you want to rank? (e.g. chicken, ramen, OTT)" data-i18n-placeholder="hero.searchPlaceholder" maxlength="40" autocomplete="off">
+          <button type="button" class="btn btn-yellow" id="topic-search-btn" data-i18n="hero.searchBtn">🔍 Search</button>
+        </div>
+        <ul class="hero-points">
+          <li data-i18n="hero.point1">🖱 Drag on PC &amp; 📱 one-tap on mobile</li>
+          <li data-i18n="hero.point2">📥 Instant PNG export</li>
+          <li data-i18n="hero.point3">📊 Compare with the live average</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="mini-tier t-s"><b>S</b><span data-i18n="heroArt.1">Cup Ramen</span><span data-i18n="heroArt.2">Chicken Karaage</span></div>
+        <div class="mini-tier t-a"><b>A</b><span data-i18n="heroArt.3">Triangle Kimbap</span><span data-i18n="heroArt.4">Fish Cake Skewer</span></div>
+        <div class="mini-tier t-b"><b>B</b><span data-i18n="heroArt.5">Hot Bar</span><span data-i18n="heroArt.6">Banana Milk</span></div>
+        <div class="mini-tier t-c"><b>C</b><span data-i18n="heroArt.7">Cup Udon</span><span data-i18n="heroArt.8">Steamed Egg</span></div>
+        <div class="mini-tier t-d"><b>D</b><span data-i18n="heroArt.9">Chicken Breast</span></div>
+      </div>
+    </div>
+
+    <!-- 광고 1/3: 상단 디스플레이 (TOP_SLOT) -->
+    <section class="ad-slot ad-top" id="ad-top" aria-label="Top advertisement" data-i18n-aria-label="ad.topAria">
+      <span class="ad-label" data-i18n="ad.label">Ad</span>
+      <ins class="adsbygoogle"
+        style="display:block"
+        data-ad-client="ca-pub-3132562341790872"
+        data-ad-slot="5876508473"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+      <div class="ad-placeholder" data-i18n="ad.topPlaceholder">Top display ad area · TOP_SLOT</div>
+    </section>
+
+    <section id="topics" class="topics-section" aria-labelledby="topics-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="topics-heading" data-i18n="home.topicsHeading">Popular tier topics right now</h2>
+          <p class="section-sub" id="topic-summary" data-i18n="home.summaryLoading">Loading topics…</p>
+        </div>
+        <div class="sort-toggle" role="group" aria-label="Sort topics" data-i18n-aria-label="home.sortAria">
+          <button type="button" class="sort-btn is-active" data-sort="popular" data-i18n="home.sortPopular">🔥 Popular</button>
+          <button type="button" class="sort-btn" data-sort="new" data-i18n="home.sortNew">🆕 Newest</button>
+        </div>
+      </div>
+
+      <div class="chip-row" id="category-chips" role="tablist" aria-label="Category filter" data-i18n-aria-label="home.chipsAria">
+        <button type="button" class="chip is-active" data-category="all" role="tab" aria-selected="true" data-i18n="cat.all">All</button>
+        <button type="button" class="chip" data-category="food" role="tab" aria-selected="false" data-i18n="cat.food">🍽 Food &amp; Snacks</button>
+        <button type="button" class="chip" data-category="culture" role="tab" aria-selected="false" data-i18n="cat.culture">🎬 Culture &amp; Media</button>
+        <button type="button" class="chip" data-category="living" role="tab" aria-selected="false" data-i18n="cat.living">🏠 Home &amp; Living</button>
+        <button type="button" class="chip" data-category="travel" role="tab" aria-selected="false" data-i18n="cat.travel">🧳 Travel &amp; Outings</button>
+        <button type="button" class="chip" data-category="etc" role="tab" aria-selected="false" data-i18n="cat.etc">✨ Other</button>
+      </div>
+
+      <div class="topic-grid" id="topic-grid" aria-live="polite"></div>
+      <div class="empty-state" id="topic-empty" hidden>
+        <p class="empty-emoji">🔍</p>
+        <p><strong data-i18n="home.emptyTitle">No topics match your filters.</strong></p>
+        <p><span data-i18n="home.emptyPrefix">Try another keyword, or</span> <button type="button" class="link-btn" data-open-create data-i18n="home.emptyLink">create your own new topic</button><span data-i18n="home.emptySuffix">.</span></p>
+      </div>
+      <div class="cta-make">
+        <div>
+          <strong data-i18n="home.ctaTitle">Can't find the topic you want?</strong>
+          <span data-i18n="home.ctaText">Type a keyword and we'll pull in items automatically — build your own tier topic in 30 seconds.</span>
+        </div>
+        <button type="button" class="btn btn-ink" data-open-create data-i18n="home.ctaBtn">＋ Create a new tier topic</button>
+      </div>
+    </section>
+
+    <!-- 광고 3/3: 하단 멀티플렉스 (BOTTOM_SLOT) -->
+    <section class="ad-slot ad-bottom" id="ad-bottom" aria-label="Bottom advertisement" data-i18n-aria-label="ad.bottomAria">
+      <span class="ad-label" data-i18n="ad.label">Ad</span>
+      <ins class="adsbygoogle"
+        style="display:block"
+        data-ad-client="ca-pub-3132562341790872"
+        data-ad-slot="3476053339"
+        data-ad-format="autorelaxed"></ins>
+      <div class="ad-placeholder" data-i18n="ad.bottomPlaceholder">Bottom multiplex ad area · BOTTOM_SLOT</div>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" data-i18n="faq.heading">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details>
+          <summary data-i18n="faq.q1">Can I use Tier Maker without signing up?</summary>
+          <p data-i18n="faq.a1">Yes. No login or sign-up is needed. An anonymous key created by your browser is enough to submit tier lists and post comments, and you can delete your own comment with a 4-digit numeric password.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q2">How do I place items on the tier list?</summary>
+          <p data-i18n="faq.a2">On a computer, drag an item card onto the S, A, B, C, or D row. On mobile, tap a card once and then tap the S/A/B/C/D button that appears at the bottom — it's placed in one tap.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q3">Can I save my tier list as an image?</summary>
+          <p data-i18n="faq.a3">Yes. Press the "Save as PNG" button on the tier board and an image with the title, S–D rows, items, and a rank.1yeol.com watermark is rendered in your browser and downloaded instantly. Nothing is uploaded to a server.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q4">When can I see the overall average tier?</summary>
+          <p data-i18n="faq.a4">As soon as you submit your tier list. For each item you'll see the community average grade and tier accumulated from S=5, A=4, B=3, C=2, D=1, along with how your pick differs.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q5">How do I create a new tier topic?</summary>
+          <p data-i18n="faq.a5">In "Create new topic" you can enter a title and items yourself, or pull items and images from Naver/YouTube search and pick at least four. Search results are cached so the same keyword doesn't repeatedly call external APIs.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q6">How do you block comment spam and ads?</summary>
+          <p data-i18n="faq.a6">We apply Cloudflare Turnstile verification, a banned-word and link filter, honeypots, and a limit of three comments per minute, and every comment has a Report button. Reported comments are reviewed by the operator and can be hidden, restored, or permanently deleted in the admin page.</p>
+        </details>
+      </div>
+    </section>
+  </section>
+
+  <!-- ══════════════ 티어표 화면 ══════════════ -->
+  <section id="view-board" class="view" hidden>
+    <nav class="crumbs" aria-label="Breadcrumb" data-i18n-aria-label="board.breadcrumbAria">
+      <button type="button" class="link-btn" id="back-home" data-i18n="board.back">← Back to topics</button>
+      <span aria-hidden="true">/</span>
+      <span id="crumb-title" data-i18n="board.crumbDefault">Tier List</span>
+    </nav>
+
+    <div class="board-head">
+      <div class="board-title-wrap">
+        <div class="board-emoji" id="board-emoji" aria-hidden="true">🏆</div>
+        <div>
+          <div class="board-meta-top">
+            <span class="cat-badge" id="board-category" data-i18n="cat.food">🍽 Food &amp; Snacks</span>
+            <span class="pin-badge" id="board-pin" hidden data-i18n="badge.featured">Featured</span>
+            <span class="board-count" id="board-count" data-i18n="board.countInit">Participants 0 · Comments 0</span>
+          </div>
+          <h2 id="board-title" data-i18n="board.titleDefault">Tier List</h2>
+          <p id="board-desc" class="board-desc"></p>
+        </div>
+      </div>
+      <div class="board-actions">
+        <button type="button" class="btn btn-ink" id="btn-save-png" data-i18n="board.savePng">📥 Save as PNG</button>
+        <button type="button" class="btn btn-ghost" id="btn-copy-link" data-i18n="board.copyLink">🔗 Copy link</button>
+        <button type="button" class="btn btn-ghost" id="btn-share" data-i18n="board.share">📤 Share</button>
+      </div>
+    </div>
+
+    <p class="board-tip"><span class="tip-pc" data-i18n-html="board.tipPc">🖱 PC: <strong>drag</strong> a card onto a tier row</span><span class="tip-mobile" data-i18n-html="board.tipMobile">📱 Mobile: <strong>tap</strong> a card → S/A/B/C/D buttons</span> · <span id="board-progress" data-i18n="board.progressInit2">0 of 0 placed</span></p>
+
+    <div class="tier-board" id="tier-board" aria-label="My tier list board" data-i18n-aria-label="board.tierBoardAria">
+      <div class="tier-row tier-pool" data-tier="pool">
+        <div class="tier-label pool-label"><span data-i18n="board.poolLabel">Unplaced</span><small data-i18n="board.poolHint">Pick a tier</small></div>
+        <div class="tier-items" data-tier="pool" id="pool-items"></div>
+      </div>
+      <div class="tier-row tier-S" data-tier="S">
+        <div class="tier-label"><b>S</b><small data-i18n="tier.S.desc">All-time favorite</small></div>
+        <div class="tier-items" data-tier="S" id="tier-items-S"></div>
+      </div>
+      <div class="tier-row tier-A" data-tier="A">
+        <div class="tier-label"><b>A</b><small data-i18n="tier.A.desc">Really good</small></div>
+        <div class="tier-items" data-tier="A" id="tier-items-A"></div>
+      </div>
+      <div class="tier-row tier-B" data-tier="B">
+        <div class="tier-label"><b>B</b><small data-i18n="tier.B.desc">Solid · Average</small></div>
+        <div class="tier-items" data-tier="B" id="tier-items-B"></div>
+      </div>
+      <div class="tier-row tier-C" data-tier="C">
+        <div class="tier-label"><b>C</b><small data-i18n="tier.C.desc">Meh</small></div>
+        <div class="tier-items" data-tier="C" id="tier-items-C"></div>
+      </div>
+      <div class="tier-row tier-D" data-tier="D">
+        <div class="tier-label"><b>D</b><small data-i18n="tier.D.desc">Not for me</small></div>
+        <div class="tier-items" data-tier="D" id="tier-items-D"></div>
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <div class="submit-copy">
+        <strong id="submit-label" data-i18n="board.submitLabelInit">Place every item to submit</strong>
+        <span id="submit-sub" data-i18n="board.submitSubInit">Submit and the live average tier plus an item-by-item comparison opens right away.</span>
+      </div>
+      <button type="button" class="btn btn-yellow btn-lg" id="btn-submit" data-i18n="board.submitBtn" disabled>🏆 Submit my tier list &amp; see the average</button>
+    </div>
+
+    <!-- 결과 영역 -->
+    <section id="results-locked" class="results-locked" aria-live="polite">
+      <div class="lock-icon" aria-hidden="true">🔒</div>
+      <div>
+        <strong data-i18n="board.lockedTitle">The community average tier is still locked</strong>
+        <p data-i18n-html="board.lockedDesc">Finish and submit your tier list above to reveal the <strong>community average grade and tier for every item</strong> and <strong>how your picks compare</strong>.</p>
+      </div>
+      <div class="locked-rows" aria-hidden="true">
+        <div class="locked-row t-s"><b>S</b><i></i><i></i><i></i></div>
+        <div class="locked-row t-a"><b>A</b><i></i><i></i></div>
+        <div class="locked-row t-b"><b>B</b><i></i><i></i><i></i></div>
+        <div class="locked-row t-c"><b>C</b><i></i></div>
+        <div class="locked-row t-d"><b>D</b><i></i></div>
+      </div>
+    </section>
+
+    <section id="results-section" class="results-section" hidden aria-live="polite">
+      <div class="results-head">
+        <div>
+          <p class="eyebrow" data-i18n="results.eyebrow">LIVE COMMUNITY AVERAGE</p>
+          <h2 data-i18n="results.heading">The average tier list from everyone</h2>
+        </div>
+        <div class="results-summary" id="results-summary"></div>
+      </div>
+      <div class="avg-board" id="avg-board" aria-label="Average tier list" data-i18n-aria-label="results.avgBoardAria"></div>
+      <div class="compare-note" id="compare-note"></div>
+      <p class="results-foot" data-i18n-html="results.foot">If your pick differs from the average, the card shows <span class="diff-up">▲</span> <span class="diff-down">▼</span>. Change the board above and <strong>submit again</strong> to update your picks.</p>
+    </section>
+
+    <!-- 광고 2/3: 중간 인아티클 (MID_SLOT) -->
+    <section class="ad-slot ad-mid" id="ad-mid" aria-label="Mid advertisement" data-i18n-aria-label="ad.midAria">
+      <span class="ad-label" data-i18n="ad.label">Ad</span>
+      <ins class="adsbygoogle"
+        style="display:block; text-align:center;"
+        data-ad-client="ca-pub-3132562341790872"
+        data-ad-slot="8728380018"
+        data-ad-layout="in-article"
+        data-ad-format="fluid"></ins>
+      <div class="ad-placeholder" data-i18n="ad.midPlaceholder">Mid in-article ad area · MID_SLOT</div>
+    </section>
+
+    <!-- 댓글 -->
+    <section class="comments-section" id="comments-section" aria-labelledby="comments-heading">
+      <div class="comments-head">
+        <h2 id="comments-heading"><span data-i18n="comments.heading">💬 One-line comments</span> <span id="comment-count" class="count-badge">0</span></h2>
+        <p data-i18n="comments.sub">Leave a one-line take on this topic. You can report any comment you don't like.</p>
+      </div>
+
+      <form class="comment-form" id="comment-form" novalidate>
+        <div class="comment-form-row">
+          <label class="sr-only" for="c-nick" data-i18n="comments.nickLabel">Nickname</label>
+          <input type="text" id="c-nick" name="nickname" maxlength="16" placeholder="Nickname (optional)" data-i18n-placeholder="comments.nickPlaceholder" autocomplete="off">
+          <label class="sr-only" for="c-password" data-i18n="comments.pwLabel">4-digit password</label>
+          <input type="password" id="c-password" name="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="4-digit password" data-i18n-placeholder="comments.pwPlaceholder" autocomplete="off" required>
+        </div>
+        <div class="comment-form-row">
+          <label class="sr-only" for="c-body" data-i18n="comments.bodyLabel">Comment</label>
+          <input type="text" id="c-body" name="body" maxlength="150" placeholder="e.g. Cup ramen with triangle kimbap is always a win" data-i18n-placeholder="comments.bodyPlaceholder" autocomplete="off" required>
+          <button type="submit" class="btn btn-ink" id="c-submit" data-i18n="comments.submit">Post comment</button>
+        </div>
+        <input type="text" id="c-website" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div id="comment-turnstile" class="turnstile-box"></div>
+        <p class="form-error" id="c-error" role="alert" hidden></p>
+      </form>
+
+      <div class="comment-list" id="comment-list" aria-live="polite"></div>
+      <p class="comments-empty" id="comments-empty" hidden data-i18n="comments.empty">No comments yet. Be the first to leave one!</p>
+    </section>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-badge small" aria-hidden="true">🏆</span>
+      <div>
+        <strong data-i18n="brand.name">TierMaker</strong>
+        <p data-i18n="footer.tagline">Live tier list maker · rank.1yeol.com</p>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Footer" data-i18n-aria-label="footer.aria">
+      <a href="/en/privacy.html" id="footer-privacy" data-i18n="footer.privacy">Privacy Policy</a>
+      <a href="/sitemap.xml" data-i18n="footer.sitemap">Sitemap</a>
+      <a href="/admin" rel="nofollow" data-i18n="footer.admin">Admin</a>
+    </nav>
+    <p class="footer-note" data-i18n="footer.note">Contact &amp; partnerships: This is a free service supported by ad revenue. All tiers and comments are opinions left by users and are not official rankings.</p>
+  </div>
+</footer>
+
+<!-- 모바일·클릭 원터치 등급 선택 바 -->
+<div class="grade-bar" id="grade-bar" hidden role="dialog" aria-label="Choose a tier" data-i18n-aria-label="grade.aria">
+  <div class="grade-bar-inner">
+    <div class="grade-bar-label"><span class="grade-bar-name" id="grade-bar-name" data-i18n="grade.itemDefault">Item</span><small data-i18n="grade.prompt">Which tier does it go in?</small></div>
+    <div class="grade-buttons">
+      <button type="button" class="grade-btn g-S" data-grade="S" aria-label="Move to tier S" data-i18n-aria-label="grade.goS">S</button>
+      <button type="button" class="grade-btn g-A" data-grade="A" aria-label="Move to tier A" data-i18n-aria-label="grade.goA">A</button>
+      <button type="button" class="grade-btn g-B" data-grade="B" aria-label="Move to tier B" data-i18n-aria-label="grade.goB">B</button>
+      <button type="button" class="grade-btn g-C" data-grade="C" aria-label="Move to tier C" data-i18n-aria-label="grade.goC">C</button>
+      <button type="button" class="grade-btn g-D" data-grade="D" aria-label="Move to tier D" data-i18n-aria-label="grade.goD">D</button>
+      <button type="button" class="grade-btn g-out" id="grade-unplace" hidden aria-label="Move back to unplaced" data-i18n-aria-label="grade.unplaceAria" data-i18n="grade.unplace">Unplace</button>
+      <button type="button" class="grade-btn g-close" id="grade-close" aria-label="Close" data-i18n-aria-label="common.close">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- 새 주제 만들기 모달 -->
+<div class="modal-overlay" id="create-modal" hidden>
+  <div class="modal create-modal" role="dialog" aria-modal="true" aria-labelledby="create-title">
+    <div class="modal-head">
+      <h2 id="create-title" data-i18n="create.title">＋ Create a new tier topic</h2>
+      <button type="button" class="modal-close" data-close-modal="create-modal" aria-label="Close" data-i18n-aria-label="common.close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="t-title"><span data-i18n="create.titleLabel">Topic title</span> <em>*</em></label>
+          <input type="text" id="t-title" maxlength="30" placeholder="e.g. 2026 karaoke hits" data-i18n-placeholder="create.titlePlaceholder" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="t-category" data-i18n="create.categoryLabel">Category</label>
+          <select id="t-category">
+            <option value="food" data-i18n="cat.food">🍽 Food &amp; Snacks</option>
+            <option value="culture" data-i18n="cat.culture">🎬 Culture &amp; Media</option>
+            <option value="living" data-i18n="cat.living">🏠 Home &amp; Living</option>
+            <option value="travel" data-i18n="cat.travel">🧳 Travel &amp; Outings</option>
+            <option value="etc" selected data-i18n="cat.etc">✨ Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="t-desc" data-i18n="create.descLabel">One-line description (optional)</label>
+        <input type="text" id="t-desc" maxlength="80" placeholder="e.g. Which song do you always sing at karaoke?" data-i18n-placeholder="create.descPlaceholder" autocomplete="off">
+      </div>
+      <div class="field">
+        <label data-i18n="create.emojiLabel">Topic emoji</label>
+        <div class="emoji-picker" id="emoji-picker" role="group" aria-label="Choose a topic emoji" data-i18n-aria-label="create.emojiAria">
+          <button type="button" data-emoji="🏆" class="is-active">🏆</button>
+          <button type="button" data-emoji="🍗">🍗</button>
+          <button type="button" data-emoji="🍜">🍜</button>
+          <button type="button" data-emoji="☕">☕</button>
+          <button type="button" data-emoji="🍦">🍦</button>
+          <button type="button" data-emoji="🎬">🎬</button>
+          <button type="button" data-emoji="🎵">🎵</button>
+          <button type="button" data-emoji="🍪">🍪</button>
+          <button type="button" data-emoji="🛵">🛵</button>
+          <button type="button" data-emoji="🧳">🧳</button>
+          <button type="button" data-emoji="📺">📺</button>
+          <button type="button" data-emoji="🎮">🎮</button>
+        </div>
+        <input type="hidden" id="t-emoji" value="🏆">
+      </div>
+
+      <div class="search-box">
+        <label for="search-q"><span data-i18n="create.searchLabel">Auto-fetch items</span> <small data-i18n="create.searchLabelSmall">(Naver / YouTube free API · results are cached)</small></label>
+        <div class="search-row">
+          <input type="text" id="search-q" maxlength="40" placeholder="Keyword, e.g. snacks, chicken, karaoke" data-i18n-placeholder="create.searchPlaceholder" autocomplete="off">
+          <select id="search-source" aria-label="Search source" data-i18n-aria-label="create.sourceAria">
+            <option value="auto" selected data-i18n="create.sourceAuto">Auto</option>
+            <option value="naver" data-i18n="create.sourceNaver">Naver images</option>
+            <option value="youtube" data-i18n="create.sourceYoutube">YouTube</option>
+          </select>
+          <button type="button" class="btn btn-ink btn-sm" id="search-btn" data-i18n="create.searchBtn">🔍 Find items</button>
+        </div>
+        <p class="search-notice" id="search-notice" hidden></p>
+        <div class="search-results" id="search-results"></div>
+      </div>
+
+      <div class="selected-box">
+        <div class="selected-head">
+          <label for="manual-item"><span data-i18n="create.itemsLabel">Topic items</span> <span id="selected-count">0/16</span> <small data-i18n="create.itemsMin">(minimum 4)</small></label>
+        </div>
+        <div class="manual-row">
+          <input type="text" id="manual-item" maxlength="24" placeholder="Type an item name (e.g. Shin Ramyun)" data-i18n-placeholder="create.manualPlaceholder" autocomplete="off">
+          <button type="button" class="btn btn-ghost btn-sm" id="manual-add" data-i18n="create.addBtn">＋ Add</button>
+        </div>
+        <div class="selected-items" id="selected-items"></div>
+      </div>
+
+      <input type="text" id="t-website" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div id="create-turnstile" class="turnstile-box"></div>
+      <p class="form-error" id="t-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close-modal="create-modal" data-i18n="create.cancel">Cancel</button>
+      <button type="button" class="btn btn-yellow" id="t-submit" data-i18n="create.submit">Create tier topic →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 댓글 신고 모달 -->
+<div class="modal-overlay" id="report-modal" hidden>
+  <div class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <div class="modal-head">
+      <h2 id="report-title" data-i18n="report.title">🚨 Report comment</h2>
+      <button type="button" class="modal-close" data-close-modal="report-modal" aria-label="Close" data-i18n-aria-label="common.close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-quote" id="report-quote"></p>
+      <div class="field">
+        <label for="report-reason" data-i18n="report.reasonLabel">Reason</label>
+        <select id="report-reason">
+          <option value="spam" data-i18n="report.reasonSpam">Spam or ads</option>
+          <option value="abuse" data-i18n="report.reasonAbuse">Abuse or insults</option>
+          <option value="sexual" data-i18n="report.reasonSexual">Sexual content</option>
+          <option value="other" data-i18n="report.reasonOther">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="report-detail" data-i18n="report.detailLabel">Details (optional)</label>
+        <input type="text" id="report-detail" maxlength="200" placeholder="Briefly describe it so the operator can review" data-i18n-placeholder="report.detailPlaceholder" autocomplete="off">
+      </div>
+      <p class="form-error" id="report-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close-modal="report-modal" data-i18n="report.cancel">Cancel</button>
+      <button type="button" class="btn btn-yellow" id="report-submit" data-i18n="report.submit">Submit report</button>
+    </div>
+  </div>
+</div>
+
+<!-- 댓글 삭제 모달 -->
+<div class="modal-overlay" id="delete-modal" hidden>
+  <div class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal-head">
+      <h2 id="delete-title" data-i18n="delete.title">🗑 Delete comment</h2>
+      <button type="button" class="modal-close" data-close-modal="delete-modal" aria-label="Close" data-i18n-aria-label="common.close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-quote" id="delete-quote"></p>
+      <div class="field">
+        <label for="delete-password" data-i18n="delete.pwLabel">The 4-digit password you set when posting</label>
+        <input type="password" id="delete-password" inputmode="numeric" maxlength="4" placeholder="4 digits" data-i18n-placeholder="delete.pwPlaceholder" autocomplete="off">
+      </div>
+      <p class="form-error" id="delete-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close-modal="delete-modal" data-i18n="delete.cancel">Cancel</button>
+      <button type="button" class="btn btn-red" id="delete-submit" data-i18n="delete.submit">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/i18n.js?v=20261220a" defer></script>
+<script src="/app.js?v=20261220a" defer></script>
+</body>
+</html>

@@ -9,6 +9,28 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
+  // ───────────────────────────── 다국어 (KR / EN) ─────────────────────────────
+
+  const I18N = window.RANK_I18N || { ko: {}, en: {}, server: {} };
+  const STR = { ko: I18N.ko || {}, en: I18N.en || {} };
+  const SERVER_EN = I18N.server || {};
+  const LANG_KEY = 'rank_lang';
+  const LANG_PATH_EN = /^\/en(\/|$)/i;
+
+  // 우선순위: 1) URL ?lang= 또는 /en 경로  2) localStorage  3) navigator.language (ko* → ko, 그 외 en)
+  function detectLang() {
+    try {
+      const url = new URL(window.location.href);
+      const q = (url.searchParams.get('lang') || '').trim().toLowerCase();
+      if (q === 'en' || q === 'ko') return q;
+      if (LANG_PATH_EN.test(url.pathname)) return 'en';
+      const saved = (localStorage.getItem(LANG_KEY) || '').trim().toLowerCase();
+      if (saved === 'en' || saved === 'ko') return saved;
+    } catch (err) { /* ignore */ }
+    const nav = String(navigator.language || navigator.userLanguage || '').toLowerCase();
+    return nav.indexOf('ko') === 0 ? 'ko' : 'en';
+  }
+
   function makeId() {
     if (window.crypto && typeof crypto.randomUUID === 'function') return 'v-' + crypto.randomUUID();
     let out = 'v-';
@@ -32,6 +54,7 @@
   }
 
   const state = {
+    lang: detectLang(),
     cfg: null,
     voterId: getVoterId(),
     topics: [],
@@ -61,6 +84,44 @@
     ));
   }
 
+  function t(key, vars) {
+    const dict = STR[state.lang] || STR.ko;
+    let s = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : (STR.ko[key] || key);
+    if (vars) {
+      s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined || vars[k] === null ? m : String(vars[k])));
+    }
+    return s;
+  }
+
+  function loc(n) {
+    return Number(n || 0).toLocaleString(state.lang === 'en' ? 'en-US' : 'ko-KR');
+  }
+
+  function catLabel(key, fallback) {
+    const k = 'cat.' + key;
+    const dict = STR[state.lang] || STR.ko;
+    return dict[k] || STR.ko[k] || fallback || key;
+  }
+
+  function enSource(src) {
+    return String(src || '').replace(/네이버/g, 'Naver').replace(/유튜브/g, 'YouTube');
+  }
+
+  // API가 돌려주는 한국어 메시지를 영어 UI에서 영어로 보여 준다. (ko 모드에서는 원문 그대로)
+  function srv(msg) {
+    if (!msg || state.lang !== 'en') return msg;
+    const text = String(msg);
+    if (Object.prototype.hasOwnProperty.call(SERVER_EN, text)) return SERVER_EN[text];
+    let out = text;
+    out = out.replace(/^아직 등급을 정하지 않은 항목이 (\d+)개 있어요\. 모든 항목을 배치해 주세요\.$/, (m, n) => `You still have ${n} item${n === '1' ? '' : 's'} to place. Please place every item.`);
+    out = out.replace(/^자동 검색을 쓸 수 없어요\((.+)\)\. 항목을 직접 입력해 주세요\.$/, (m, inner) => `Auto search is unavailable (${srv(inner)}). Please type items in yourself.`);
+    out = out.replace(/^(.+?) 검색 일일 한도\((\d+)회\)를 다 썼어요$/, (m, src, limit) => `The daily ${enSource(src)} search limit (${limit} calls) has been reached`);
+    out = out.replace(/^(.+?) 검색 키가 설정되지 않았어요$/, (m, src) => `${enSource(src)} search API key is not configured`);
+    out = out.replace(/^(.+?) 검색 호출에 실패했어요$/, (m, src) => `${enSource(src)} search request failed`);
+    out = out.replace(/^(.+?) 검색 결과가 비어 있어요$/, (m, src) => `${enSource(src)} search returned no results`);
+    return out;
+  }
+
   function toast(message) {
     const el = $('#toast');
     if (!el) return;
@@ -82,29 +143,110 @@
     try {
       res = await fetch(path, { method: opts.method || 'GET', headers, body });
     } catch (err) {
-      throw { status: 0, message: '네트워크 연결을 확인해 주세요.', data: null };
+      throw { status: 0, message: t('api.network'), data: null };
     }
     let data = null;
     try { data = await res.json(); } catch (err) { data = null; }
     if (!res.ok) {
-      throw { status: res.status, message: (data && data.message) || '요청을 처리하지 못했어요.', data };
+      throw { status: res.status, message: srv((data && data.message) || '')
+        || t('api.failed'), data };
     }
     return data;
   }
 
   function timeAgo(iso) {
-    const t = Date.parse(iso);
-    if (!Number.isFinite(t)) return '';
-    const diff = Math.max(0, Date.now() - t);
+    const ts = Date.parse(iso);
+    if (!Number.isFinite(ts)) return '';
+    const diff = Math.max(0, Date.now() - ts);
     const min = Math.floor(diff / 60000);
-    if (min < 1) return '방금 전';
-    if (min < 60) return `${min}분 전`;
+    if (min < 1) return t('time.justNow');
+    if (min < 60) return t('time.minutesAgo', { n: min });
     const hr = Math.floor(min / 60);
-    if (hr < 24) return `${hr}시간 전`;
+    if (hr < 24) return t('time.hoursAgo', { n: hr });
     const day = Math.floor(hr / 24);
-    if (day < 7) return `${day}일 전`;
-    const d = new Date(t);
+    if (day < 7) return t(day === 1 ? 'time.dayAgo' : 'time.daysAgo', { n: day });
+    const d = new Date(ts);
+    if (state.lang === 'en') {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    }
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // ───────────────────────────── 언어 적용 · 전환 ─────────────────────────────
+
+  function setMetaContent(sel, value) {
+    const el = document.querySelector(sel);
+    if (el) el.setAttribute('content', value);
+  }
+
+  function currentCanonical() {
+    return state.lang === 'en' ? 'https://rank.1yeol.com/en/' : 'https://rank.1yeol.com/';
+  }
+
+  function setDocTitle() {
+    const onBoard = Boolean(state.detail && state.topic && $('#view-board') && !$('#view-board').hidden);
+    document.title = onBoard ? `${state.topic.title}${t('doc.titleBoardSuffix')}` : t('doc.titleHome');
+  }
+
+  function applyStaticLang() {
+    document.documentElement.lang = state.lang === 'en' ? 'en' : 'ko';
+    setDocTitle();
+    setMetaContent('meta[name="description"]', t('meta.desc'));
+    setMetaContent('meta[name="keywords"]', t('meta.keywords'));
+    setMetaContent('meta[property="og:locale"]', t('meta.ogLocale'));
+    setMetaContent('meta[property="og:site_name"]', t('meta.siteName'));
+    setMetaContent('meta[property="og:title"]', t('meta.ogTitle'));
+    setMetaContent('meta[property="og:description"]', t('meta.ogDescription'));
+    setMetaContent('meta[property="og:image:alt"]', t('meta.ogImageAlt'));
+    setMetaContent('meta[property="og:url"]', currentCanonical());
+    setMetaContent('meta[name="twitter:title"]', t('meta.ogTitle'));
+    setMetaContent('meta[name="twitter:description"]', t('meta.twitterDesc'));
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', currentCanonical());
+    const privacy = document.getElementById('footer-privacy');
+    if (privacy) privacy.setAttribute('href', state.lang === 'en' ? '/en/privacy.html' : '/privacy.html');
+    $$('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+    $$('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-placeholder]').forEach((el) => { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
+    $$('[data-i18n-aria-label]').forEach((el) => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label'))); });
+    $$('[data-i18n-title]').forEach((el) => { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
+    $$('.lang-btn').forEach((btn) => {
+      const on = btn.getAttribute('data-lang') === state.lang;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function applyLang() {
+    applyStaticLang();
+    if (state.detail && state.topic && $('#view-board') && !$('#view-board').hidden) {
+      closeGradeBar();
+      renderBoardHeader();
+      renderBoard();
+      renderComments();
+      renderResults();
+    } else if (state.topics && state.topics.length) {
+      renderTopics();
+    }
+  }
+
+  function setLang(next, opts) {
+    if (next !== 'ko' && next !== 'en') return;
+    const options = opts || {};
+    state.lang = next;
+    try { localStorage.setItem(LANG_KEY, next); } catch (err) { /* ignore */ }
+    if (!options.skipUrl) {
+      try {
+        const url = new URL(window.location.href);
+        const isEnPath = LANG_PATH_EN.test(url.pathname);
+        if (next === 'en' && !isEnPath) url.pathname = '/en/';
+        else if (next === 'ko' && isEnPath) url.pathname = '/';
+        url.searchParams.delete('lang');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      } catch (err) { /* ignore */ }
+    }
+    applyLang();
   }
 
   function gradeLabel(grade) {
@@ -203,10 +345,10 @@
       ['comment', 'create'].forEach((name) => {
         const box = document.getElementById(`${name}-turnstile`);
         if (!box) return;
-        box.innerHTML = '<button type="button" class="btn btn-ghost btn-sm ts-test-btn" data-ts="' + name + '">✅ 로컬 테스트 인증 완료</button>';
+        box.innerHTML = '<button type="button" class="btn btn-ghost btn-sm ts-test-btn" data-ts="' + name + '">' + esc(t('turnstile.testDone')) + '</button>';
         box.querySelector('button').addEventListener('click', (ev) => {
           state.turnstile[name] = 'local-test-pass';
-          ev.currentTarget.textContent = '✅ 테스트 인증됨';
+          ev.currentTarget.textContent = t('turnstile.testVerified');
           ev.currentTarget.disabled = true;
         });
       });
@@ -237,7 +379,7 @@
     state.detail = null;
     $('#view-board').hidden = true;
     $('#view-home').hidden = false;
-    document.title = '한국형 실시간 티어 메이커 — 드래그로 S~D 티어표 만들고 이미지로 저장 | 티어메이커';
+    setDocTitle();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -252,7 +394,7 @@
       state.topics = data.topics || [];
       renderTopics();
     } catch (err) {
-      grid.innerHTML = '<div class="empty-state"><p>주제를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p></div>';
+      grid.innerHTML = `<div class="empty-state"><p>${esc(t('home.loadError'))}</p></div>`;
     }
   }
 
@@ -261,39 +403,39 @@
     const topics = state.topics;
     let subs = 0;
     let comments = 0;
-    topics.forEach((t) => { subs += t.submissionCount || 0; comments += t.commentCount || 0; });
+    topics.forEach((tp) => { subs += tp.submissionCount || 0; comments += tp.commentCount || 0; });
     $('#topic-summary').textContent = topics.length
-      ? `주제 ${topics.length}개 · 참여 ${subs.toLocaleString('ko-KR')}명 · 댓글 ${comments.toLocaleString('ko-KR')}개`
-      : '표시할 주제가 없어요.';
+      ? t('home.summary', { topics: topics.length, subs: loc(subs), comments: loc(comments) })
+      : t('home.summaryEmpty');
     $('#topic-empty').hidden = topics.length > 0;
     if (!topics.length) { grid.innerHTML = ''; return; }
 
-    grid.innerHTML = topics.map((t) => {
-      const preview = (t.previewItems || []).slice(0, 3).map((name) => `<span>${esc(name)}</span>`).join('');
-      const moreCount = Math.max(0, (t.itemCount || 0) - 3);
+    grid.innerHTML = topics.map((tp) => {
+      const preview = (tp.previewItems || []).slice(0, 3).map((name) => `<span>${esc(name)}</span>`).join('');
+      const moreCount = Math.max(0, (tp.itemCount || 0) - 3);
       const more = moreCount > 0 ? `<span class="more">+${moreCount}</span>` : '';
       return `
-        <article class="topic-card" data-id="${t.id}">
+        <article class="topic-card" data-id="${tp.id}">
           <div class="topic-card-top">
-            <div class="topic-emoji" aria-hidden="true">${esc(t.emoji)}</div>
+            <div class="topic-emoji" aria-hidden="true">${esc(tp.emoji)}</div>
             <div class="topic-badges">
-              <span class="cat-badge ${esc(t.category)}">${esc(t.categoryLabel)}</span>
-              ${t.isPinned ? '<span class="pin-badge">📌 추천</span>' : ''}
-              ${t.isSeed ? '' : '<span class="cat-badge etc">새 주제</span>'}
+              <span class="cat-badge ${esc(tp.category)}">${esc(catLabel(tp.category, tp.categoryLabel))}</span>
+              ${tp.isPinned ? `<span class="pin-badge">${t('badge.featuredPinned')}</span>` : ''}
+              ${tp.isSeed ? '' : `<span class="cat-badge etc">${t('badge.newTopic')}</span>`}
             </div>
           </div>
           <div class="topic-card-body">
-            <h3 class="topic-title">${esc(t.title)}</h3>
-            <p class="topic-desc">${esc(t.description || '내 취향대로 S~D 등급을 매겨 보세요!')}</p>
+            <h3 class="topic-title">${esc(tp.title)}</h3>
+            <p class="topic-desc">${esc(tp.description || t('topic.defaultDesc'))}</p>
             <div class="topic-preview">${preview}${more}</div>
             <div class="topic-foot">
-              <span>👥 ${Number(t.submissionCount).toLocaleString('ko-KR')}명 참여</span>
-              <span>💬 ${Number(t.commentCount).toLocaleString('ko-KR')}</span>
-              <span>🎯 ${Number(t.itemCount)}개 항목</span>
-              <span class="lock-hint">🔒 평균 티어는 참여 후</span>
+              <span>${t('card.participants', { n: loc(tp.submissionCount) })}</span>
+              <span>${t('card.comments', { n: loc(tp.commentCount) })}</span>
+              <span>${t('card.items', { n: Number(tp.itemCount) })}</span>
+              <span class="lock-hint">${t('card.lockedHint')}</span>
             </div>
           </div>
-          <button type="button" class="topic-card-btn" data-open-topic="${t.id}">티어 매기기 →</button>
+          <button type="button" class="topic-card-btn" data-open-topic="${tp.id}">${t('card.rate')}</button>
         </article>`;
     }).join('');
   }
@@ -332,7 +474,7 @@
       $('#view-home').hidden = true;
       $('#view-board').hidden = false;
       if (!options.keepUrl) setUrlTopic(detail.topic.id);
-      document.title = `${detail.topic.title} 티어표 — 한국형 실시간 티어 메이커 | 티어메이커`;
+      document.title = `${detail.topic.title}${t('doc.titleBoardSuffix')}`;
       window.scrollTo({ top: 0, behavior: 'auto' });
 
       renderBoardHeader();
@@ -342,22 +484,26 @@
       closeGradeBar();
       activateAd('ad-mid');
     } catch (err) {
-      toast(err.message || '주제를 찾을 수 없어요.');
+      toast(err.message || t('topic.notFound'));
       if (options.fromUrl) { showHome(); }
     }
   }
 
+  function boardCountText(subs, comments) {
+    return t('board.count', { subs: loc(subs), comments: loc(comments) });
+  }
+
   function renderBoardHeader() {
     const d = state.detail;
-    const t = d.topic;
-    $('#board-emoji').textContent = t.emoji || '🏆';
-    $('#board-category').textContent = t.categoryLabel;
-    $('#board-category').className = `cat-badge ${t.category}`;
-    $('#board-pin').hidden = !t.isPinned;
-    $('#board-count').textContent = `참여 ${Number(t.submissionCount).toLocaleString('ko-KR')}명 · 댓글 ${Number(t.commentCount).toLocaleString('ko-KR')}`;
-    $('#board-title').textContent = t.title;
-    $('#crumb-title').textContent = t.title;
-    $('#board-desc').textContent = t.description || '내 취향대로 S~D 등급을 매겨 보세요!';
+    const tp = d.topic;
+    $('#board-emoji').textContent = tp.emoji || '🏆';
+    $('#board-category').textContent = catLabel(tp.category, tp.categoryLabel);
+    $('#board-category').className = `cat-badge ${tp.category}`;
+    $('#board-pin').hidden = !tp.isPinned;
+    $('#board-count').textContent = boardCountText(tp.submissionCount, tp.commentCount);
+    $('#board-title').textContent = tp.title;
+    $('#crumb-title').textContent = tp.title;
+    $('#board-desc').textContent = tp.description || t('topic.defaultDesc');
   }
 
   function itemById(id) {
@@ -380,8 +526,8 @@
     card.dataset.itemId = String(item.id);
     card.dataset.tier = tier;
     card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', `${item.name} 등급 선택`);
-    card.title = '탭하거나 드래그해서 등급 배치';
+    card.setAttribute('aria-label', t('card.ariaSelect', { name: item.name }));
+    card.title = t('card.tooltip');
 
     if (item.imageUrl) {
       const img = document.createElement('img');
@@ -462,8 +608,8 @@
         const hint = document.createElement('span');
         hint.className = 'tier-empty-hint';
         hint.textContent = tier === 'pool'
-          ? '모든 항목을 배치했어요! 이제 아래 버튼으로 제출하세요 🎉'
-          : '여기에 끌어다 놓기';
+          ? t('board.poolDone')
+          : t('board.dropHere');
         box.appendChild(hint);
       }
     });
@@ -473,28 +619,28 @@
   function updateSubmitState() {
     const total = totalItemCount();
     const placed = placedCount();
-    $('#board-progress').textContent = `${placed}개 중 ${total}개 배치`;
+    $('#board-progress').textContent = t('board.progress', { placed, total });
     const btn = $('#btn-submit');
     const ready = total > 0 && placed === total;
     btn.disabled = !ready;
     if (!ready) {
-      btn.textContent = '🏆 내 티어표 제출하고 평균 보기';
+      btn.textContent = t('board.submitBtn');
       $('#submit-label').textContent = total
-        ? `아직 ${total - placed}개 항목의 등급을 정하지 않았어요`
-        : '항목이 없어요';
-      $('#submit-sub').textContent = '모든 항목을 배치하면 제출할 수 있어요. 제출하면 전체 평균 티어가 열려요.';
+        ? t('submit.remaining', { n: total - placed })
+        : t('submit.noItems');
+      $('#submit-sub').textContent = t('submit.subNotReady');
     } else if (state.submitted && state.dirty) {
-      btn.textContent = '🔄 수정한 티어표 다시 제출';
-      $('#submit-label').textContent = '바꾼 내용을 다시 제출해 주세요';
-      $('#submit-sub').textContent = '다시 제출하면 전체 평균과의 비교가 업데이트돼요.';
+      btn.textContent = t('submit.btnDirty');
+      $('#submit-label').textContent = t('submit.labelDirty');
+      $('#submit-sub').textContent = t('submit.subDirty');
     } else if (state.submitted) {
-      btn.textContent = '✅ 제출 완료 · 다시 제출하면 업데이트';
-      $('#submit-label').textContent = '티어표가 제출됐어요';
-      $('#submit-sub').textContent = '카드를 옮겨 다시 제출하면 내 선택이 새로 반영돼요.';
+      btn.textContent = t('submit.btnDone');
+      $('#submit-label').textContent = t('submit.labelDone');
+      $('#submit-sub').textContent = t('submit.subDone');
     } else {
-      btn.textContent = '🏆 내 티어표 제출하고 평균 보기';
-      $('#submit-label').textContent = '준비 완료! 이제 제출만 하면 돼요';
-      $('#submit-sub').textContent = '제출하면 전체 사용자 평균 티어와 항목별 비교가 바로 열려요.';
+      btn.textContent = t('board.submitBtn');
+      $('#submit-label').textContent = t('submit.labelReady');
+      $('#submit-sub').textContent = t('submit.subReady');
     }
   }
 
@@ -533,7 +679,7 @@
     if (!state.detail) return;
     const total = totalItemCount();
     if (placedCount() !== total || total === 0) {
-      toast('모든 항목을 등급에 배치해 주세요.');
+      toast(t('submit.notPlaced'));
       return;
     }
     const grades = [];
@@ -560,13 +706,13 @@
       renderComments();
       renderResults();
       updateSubmitState();
-      toast(data.message || '티어표를 제출했어요!');
+      toast(srv(data.message) || t('submit.ok'));
       const section = $('#results-section');
       if (section && !section.hidden) {
         setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
       }
     } catch (err) {
-      toast(err.message || '제출에 실패했어요.');
+      toast(err.message || t('submit.fail'));
       updateSubmitState();
     }
   }
@@ -592,11 +738,11 @@
     const delta = (avgGrade !== null && avgGrade !== undefined && myGrade !== null && myGrade !== undefined)
       ? Math.round((myGrade - avgGrade) * 10) / 10 : null;
     const deltaChip = delta === null ? ''
-      : `<div class="sum-chip delta">전체 평균 대비 <b>${delta > 0 ? '+' : ''}${delta}</b></div>`;
+      : `<div class="sum-chip delta">${t('results.deltaChip', { delta: `${delta > 0 ? '+' : ''}${delta}` })}</div>`;
     $('#results-summary').innerHTML = `
-      <div class="sum-chip all">전체 평균 <b>${esc(avgTier || '?')} (${avgGrade === null || avgGrade === undefined ? '-' : esc(avgGrade)})</b></div>
-      <div class="sum-chip mine">내 평균 <b>${esc(myTier || '?')} (${myGrade === null || myGrade === undefined ? '-' : esc(myGrade)})</b></div>
-      <div class="sum-chip delta">참여 <b>${Number(stats.submissionCount || 0).toLocaleString('ko-KR')}명</b> · ${Number(stats.totalItemVotes || 0).toLocaleString('ko-KR')}표</div>
+      <div class="sum-chip all">${t('results.avg')} <b>${esc(avgTier || '?')} (${avgGrade === null || avgGrade === undefined ? '-' : esc(avgGrade)})</b></div>
+      <div class="sum-chip mine">${t('results.mine')} <b>${esc(myTier || '?')} (${myGrade === null || myGrade === undefined ? '-' : esc(myGrade)})</b></div>
+      <div class="sum-chip delta">${t('results.participantsChip', { n: loc(stats.submissionCount || 0), votes: loc(stats.totalItemVotes || 0) })}</div>
       ${deltaChip}`;
 
     let higher = 0; let lower = 0; let same = 0;
@@ -621,7 +767,7 @@
           const diff = it.myGrade - it.avgGrade;
           if (diff > 0.049) diffHtml = `<span class="diff-up">▲ +${Math.round(diff * 10) / 10}</span>`;
           else if (diff < -0.049) diffHtml = `<span class="diff-down">▼ ${Math.round(diff * 10) / 10}</span>`;
-          else diffHtml = '<span class="diff-same">= 일치</span>';
+          else diffHtml = `<span class="diff-same">${t('results.same')}</span>`;
         }
         return `
           <div class="avg-card" data-item-id="${it.id}" data-avg-tier="${tier}">
@@ -629,16 +775,16 @@
               <span class="avg-name">${esc(it.name)}</span>
               <span class="avg-score">${it.avgGrade !== null && it.avgGrade !== undefined ? esc(it.avgGrade) : '-'}</span>
             </div>
-            <div class="avg-my">내 선택 <span class="my-tag ${esc(it.myTier || '')}">${esc(it.myTier || '-')}</span> ${diffHtml}</div>
+            <div class="avg-my">${t('results.myPick')} <span class="my-tag ${esc(it.myTier || '')}">${esc(it.myTier || '-')}</span> ${diffHtml}</div>
           </div>`;
       }).join('');
       return `
         <div class="avg-row t-${tier.toLowerCase()}" data-tier="${tier}">
           <div class="avg-label">${tier}</div>
-          <div class="avg-items">${cards || '<span class="tier-empty-hint">이 등급을 받은 항목이 없어요</span>'}</div>
+          <div class="avg-items">${cards || `<span class="tier-empty-hint">${t('results.emptyTier')}</span>`}</div>
         </div>`;
     }).join('');
-    $('#compare-note').textContent = `내 선택이 전체 평균보다 높은 항목 ${higher}개 · 낮은 항목 ${lower}개 · 같은 항목 ${same}개`;
+    $('#compare-note').textContent = t('results.compareNote', { higher, lower, same });
   }
 
   // ───────────────────────────── 티어표 PNG 저장 ─────────────────────────────
@@ -668,7 +814,7 @@
 
   function buildTierCanvas() {
     const d = state.detail;
-    const t = d.topic;
+    const tp = d.topic;
     const FONT = '"Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
     const W = 1080;
     const M = 44;
@@ -735,22 +881,22 @@
     // 헤더
     ctx.fillStyle = '#1B1A17';
     ctx.font = `900 22px ${FONT}`;
-    ctx.fillText('한국형 실시간 티어 메이커', M, 58);
+    ctx.fillText(t('png.header'), M, 58);
     ctx.fillStyle = '#FFD84D';
     roundRectPath(ctx, M + 268, 39, 132, 28, 14);
     ctx.fill();
     ctx.fillStyle = '#1B1A17';
     ctx.font = `800 17px ${FONT}`;
-    ctx.fillText('티어메이커', M + 284, 59);
+    ctx.fillText(t('png.brand'), M + 284, 59);
 
     // 제목
     let titleFont = 52;
     ctx.font = `900 ${titleFont}px ${FONT}`;
-    while (titleFont > 32 && ctx.measureText(t.title).width > W - M * 2) {
+    while (titleFont > 32 && ctx.measureText(tp.title).width > W - M * 2) {
       titleFont -= 2;
       ctx.font = `900 ${titleFont}px ${FONT}`;
     }
-    const titleText = fitText(ctx, t.title, W - M * 2);
+    const titleText = fitText(ctx, tp.title, W - M * 2);
     ctx.fillStyle = '#FFD84D';
     const tw = ctx.measureText(titleText).width;
     roundRectPath(ctx, M - 6, 92, tw + 20, 18, 6);
@@ -760,9 +906,16 @@
 
     // 서브 정보
     const stats = state.detail.stats || {};
-    let sub = `${totalItemCount()}개 항목 · 내 티어표`;
+    let sub = t('png.subMine', { n: totalItemCount() });
     if (stats.mySubmitted) {
-      sub = `${totalItemCount()}개 항목 · 내 평균 ${stats.myAvgTier || '-'} (${stats.myAvgGrade ?? '-'}) · 전체 평균 ${stats.avgTier || '-'} (${stats.avgGrade ?? '-'}) · ${stats.submissionCount || 0}명 참여`;
+      sub = t('png.subStats', {
+        n: totalItemCount(),
+        myTier: stats.myAvgTier || '-',
+        myGrade: stats.myAvgGrade ?? '-',
+        avgTier: stats.avgTier || '-',
+        avgGrade: stats.avgGrade ?? '-',
+        subs: stats.submissionCount || 0,
+      });
     }
     ctx.font = `600 21px ${FONT}`;
     ctx.fillStyle = '#6D6457';
@@ -798,7 +951,7 @@
       if (!row.lines.length || !row.lines[0].length) {
         ctx.fillStyle = '#B3A78F';
         ctx.font = `600 20px ${FONT}`;
-        ctx.fillText('항목 없음', M + LABEL_W + INNER_PAD_X, y + row.rowH / 2 + 7);
+        ctx.fillText(t('png.empty'), M + LABEL_W + INNER_PAD_X, y + row.rowH / 2 + 7);
       } else {
         row.lines.forEach((line, li) => {
           let cx = M + LABEL_W + INNER_PAD_X;
@@ -836,10 +989,10 @@
     ctx.setLineDash([]);
     ctx.fillStyle = '#1B1A17';
     ctx.font = `800 24px ${FONT}`;
-    ctx.fillText('나도 내 티어표 만들기 →', M, fy + 52);
+    ctx.fillText(t('png.cta'), M, fy + 52);
     ctx.font = `700 20px ${FONT}`;
     ctx.fillStyle = '#6D6457';
-    ctx.fillText('S~D 드래그 · PNG 저장 · 실시간 평균 비교', M, fy + 82);
+    ctx.fillText(t('png.ctaSub'), M, fy + 82);
 
     ctx.font = `900 27px ${FONT}`;
     const wm = 'rank.1yeol.com';
@@ -860,19 +1013,19 @@
     if (!state.detail) return;
     const total = totalItemCount();
     if (placedCount() !== total || total === 0) {
-      toast('모든 항목을 등급에 배치한 뒤 이미지를 저장할 수 있어요.');
+      toast(t('png.needAll'));
       return;
     }
     let canvas;
     try {
       canvas = buildTierCanvas();
     } catch (err) {
-      toast('이미지를 만드는 중 문제가 생겼어요.');
+      toast(t('png.buildFail'));
       return;
     }
     const filename = `tier-${state.detail.topic.slug || state.detail.topic.id}.png`;
     const download = (blob) => {
-      if (!blob) { toast('이미지 저장을 지원하지 않는 브라우저예요.'); return; }
+      if (!blob) { toast(t('png.unsupported')); return; }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -881,7 +1034,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      toast('티어표 이미지(PNG)를 저장했어요! 📥');
+      toast(t('png.saved'));
     };
     if (canvas.toBlob) {
       canvas.toBlob((blob) => download(blob), 'image/png');
@@ -892,7 +1045,7 @@
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
         download(new Blob([bytes], { type: 'image/png' }));
-      } catch (err) { toast('이미지 저장에 실패했어요.'); }
+      } catch (err) { toast(t('png.fail')); }
     }
   }
 
@@ -924,16 +1077,16 @@
         ta.remove();
       } catch (err) { ok = false; }
     }
-    toast(ok ? '링크를 복사했어요! 🔗' : `링크: ${url}`);
+    toast(ok ? t('share.copied') : t('share.link', { url }));
     return ok;
   }
 
   async function shareTopic() {
     const url = topicShareUrl();
-    const title = state.detail ? `${state.detail.topic.title} 티어표` : '티어메이커';
+    const title = state.detail ? `${state.detail.topic.title}${t('doc.shareTitleSuffix')}` : t('share.titleDefault');
     if (navigator.share) {
       try {
-        await navigator.share({ title, text: '내 티어표를 확인하고 나도 매겨 보세요!', url });
+        await navigator.share({ title, text: t('share.text'), url });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -944,25 +1097,31 @@
 
   // ───────────────────────────── 댓글 ─────────────────────────────
 
+  function nickOf(c) {
+    const nick = (c && c.authorNick) || '';
+    if (!nick || nick === '익명') return t('comments.anon');
+    return nick;
+  }
+
   function renderComments() {
     const list = $('#comment-list');
     const comments = state.comments || [];
     $('#comment-count').textContent = String(comments.length);
     $('#comments-empty').hidden = comments.length > 0;
     list.innerHTML = comments.map((c) => {
-      const initial = (c.authorNick || '익').slice(0, 1);
+      const initial = nickOf(c).slice(0, 1) || t('comments.anonInitial');
       return `
         <div class="comment" data-id="${c.id}">
           <div class="comment-avatar" aria-hidden="true">${esc(initial)}</div>
           <div class="comment-main">
             <div class="comment-top">
-              <span class="comment-nick">${esc(c.authorNick || '익명')}</span>
+              <span class="comment-nick">${esc(nickOf(c))}</span>
               <span class="comment-time" title="${esc(c.createdAt)}">${esc(timeAgo(c.createdAt))}</span>
             </div>
             <p class="comment-body">${esc(c.body)}</p>
             <div class="comment-actions">
-              <button type="button" class="comment-action" data-action="report" data-id="${c.id}">🚨 신고</button>
-              <button type="button" class="comment-action" data-action="delete" data-id="${c.id}">🗑 삭제</button>
+              <button type="button" class="comment-action" data-action="report" data-id="${c.id}">${t('comments.reportBtn')}</button>
+              <button type="button" class="comment-action" data-action="delete" data-id="${c.id}">${t('comments.deleteBtn')}</button>
             </div>
           </div>
         </div>`;
@@ -978,18 +1137,18 @@
     const nickname = $('#c-nick').value.trim();
     const password = $('#c-password').value.trim();
     if (body.length < 2 || body.length > 150) {
-      errorEl.textContent = '댓글은 2~150자로 적어 주세요.';
+      errorEl.textContent = t('comment.errLen');
       errorEl.hidden = false;
       return;
     }
     if (!/^\d{4}$/.test(password)) {
-      errorEl.textContent = '비밀번호는 숫자 4자리로 입력해 주세요.';
+      errorEl.textContent = t('comment.errPw');
       errorEl.hidden = false;
       return;
     }
     const tc = turnstileCfg();
     if (tc.enabled && !state.turnstile.comment) {
-      errorEl.textContent = '자동 등록 방지 인증을 완료해 주세요.';
+      errorEl.textContent = t('turnstile.required');
       errorEl.hidden = false;
       return;
     }
@@ -1009,7 +1168,7 @@
       state.detail.stats.commentCount = Number(state.detail.stats.commentCount || 0) + 1;
       state.detail.topic.commentCount = state.detail.stats.commentCount;
       $('#comment-count').textContent = String(state.comments.length);
-      $('#board-count').textContent = `참여 ${Number(state.detail.topic.submissionCount).toLocaleString('ko-KR')}명 · 댓글 ${Number(state.detail.stats.commentCount).toLocaleString('ko-KR')}`;
+      $('#board-count').textContent = boardCountText(state.detail.topic.submissionCount, state.detail.stats.commentCount);
       $('#c-body').value = '';
       $('#c-password').value = '';
       if (tc.enabled) {
@@ -1021,9 +1180,9 @@
         }
       }
       renderComments();
-      toast('댓글을 등록했어요. 💬');
+      toast(t('comment.created'));
     } catch (err) {
-      errorEl.textContent = err.message || '댓글 등록에 실패했어요.';
+      errorEl.textContent = err.message || t('comment.createFail');
       errorEl.hidden = false;
     } finally {
       btn.disabled = false;
@@ -1034,7 +1193,7 @@
     const c = (state.comments || []).find((x) => x.id === commentId);
     if (!c) return;
     state.reportTarget = commentId;
-    $('#report-quote').textContent = `“${c.body.slice(0, 90)}${c.body.length > 90 ? '…' : ''}” — ${c.authorNick}`;
+    $('#report-quote').textContent = `“${c.body.slice(0, 90)}${c.body.length > 90 ? '…' : ''}” — ${nickOf(c)}`;
     $('#report-reason').value = 'spam';
     $('#report-detail').value = '';
     $('#report-error').hidden = true;
@@ -1056,9 +1215,9 @@
       });
       $('#report-modal').hidden = true;
       state.reportTarget = null;
-      toast(data.message || '신고가 접수됐어요.');
+      toast(srv(data.message) || t('report.ok'));
     } catch (err) {
-      errorEl.textContent = err.message || '신고 접수에 실패했어요.';
+      errorEl.textContent = err.message || t('report.fail');
       errorEl.hidden = false;
     }
   }
@@ -1067,7 +1226,7 @@
     const c = (state.comments || []).find((x) => x.id === commentId);
     if (!c) return;
     state.deleteTarget = commentId;
-    $('#delete-quote').textContent = `“${c.body.slice(0, 90)}${c.body.length > 90 ? '…' : ''}” — ${c.authorNick}`;
+    $('#delete-quote').textContent = `“${c.body.slice(0, 90)}${c.body.length > 90 ? '…' : ''}” — ${nickOf(c)}`;
     $('#delete-password').value = '';
     $('#delete-error').hidden = true;
     $('#delete-modal').hidden = false;
@@ -1080,7 +1239,7 @@
     errorEl.hidden = true;
     const password = $('#delete-password').value.trim();
     if (!/^\d{4}$/.test(password)) {
-      errorEl.textContent = '숫자 4자리 비밀번호를 입력해 주세요.';
+      errorEl.textContent = t('delete.errPw');
       errorEl.hidden = false;
       return;
     }
@@ -1094,14 +1253,14 @@
       if (state.detail && state.detail.stats) {
         state.detail.stats.commentCount = Math.max(0, Number(state.detail.stats.commentCount || 1) - 1);
         state.detail.topic.commentCount = state.detail.stats.commentCount;
-        $('#board-count').textContent = `참여 ${Number(state.detail.topic.submissionCount).toLocaleString('ko-KR')}명 · 댓글 ${Number(state.detail.stats.commentCount).toLocaleString('ko-KR')}`;
+        $('#board-count').textContent = boardCountText(state.detail.topic.submissionCount, state.detail.stats.commentCount);
       }
       $('#delete-modal').hidden = true;
       state.deleteTarget = null;
       renderComments();
-      toast(data.message || '댓글을 삭제했어요.');
+      toast(srv(data.message) || t('delete.ok'));
     } catch (err) {
-      errorEl.textContent = err.message || '삭제에 실패했어요.';
+      errorEl.textContent = err.message || t('delete.fail');
       errorEl.hidden = false;
     }
   }
@@ -1138,7 +1297,7 @@
       <span class="selected-chip" data-idx="${idx}">
         ${it.imageUrl ? `<img src="${esc(it.imageUrl)}" alt="">` : ''}
         <span>${esc(it.name)}</span>
-        <button type="button" class="chip-remove" data-idx="${idx}" aria-label="${esc(it.name)} 빼기">✕</button>
+        <button type="button" class="chip-remove" data-idx="${idx}" aria-label="${esc(t('create.removeAria', { name: it.name }))}">✕</button>
       </span>`).join('');
   }
 
@@ -1146,7 +1305,7 @@
     const name = String(item.name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
     if (name.length < 1) return false;
     if (state.create.items.some((x) => x.name === name)) return false;
-    if (state.create.items.length >= 16) { toast('항목은 16개까지 넣을 수 있어요.'); return false; }
+    if (state.create.items.length >= 16) { toast(t('create.maxItems')); return false; }
     state.create.items.push({
       name,
       hint: String(item.hint || '').slice(0, 40),
@@ -1160,20 +1319,20 @@
     const q = $('#search-q').value.trim();
     const notice = $('#search-notice');
     const results = $('#search-results');
-    if (q.length < 1) { toast('검색어를 입력해 주세요.'); $('#search-q').focus(); return; }
+    if (q.length < 1) { toast(t('search.enter')); $('#search-q').focus(); return; }
     notice.hidden = true;
-    results.innerHTML = '<span class="tier-empty-hint">검색 중…</span>';
+    results.innerHTML = `<span class="tier-empty-hint">${esc(t('search.searching'))}</span>`;
     $('#search-btn').disabled = true;
     try {
       const source = $('#search-source').value;
       const data = await api(`/api/search-items?q=${encodeURIComponent(q)}&source=${encodeURIComponent(source)}`);
       const items = data.items || [];
       if (data.notice) {
-        notice.textContent = data.notice;
+        notice.textContent = srv(data.notice);
         notice.hidden = false;
       }
       if (!items.length) {
-        results.innerHTML = '<span class="tier-empty-hint">검색 결과가 없어요. 아래에서 직접 입력할 수 있어요.</span>';
+        results.innerHTML = `<span class="tier-empty-hint">${esc(t('search.noResults'))}</span>`;
         return;
       }
       results.innerHTML = '';
@@ -1194,25 +1353,25 @@
         btn.appendChild(span);
         if (it.hint) {
           const em = document.createElement('em');
-          em.textContent = it.hint;
+          em.textContent = srv(it.hint);
           btn.appendChild(em);
         }
         if (state.create.items.some((x) => x.name === it.name)) btn.classList.add('is-picked');
         btn.addEventListener('click', () => {
           if (state.create.items.some((x) => x.name === it.name)) {
-            toast('이미 넣은 항목이에요.');
+            toast(t('search.duplicate'));
             return;
           }
           if (addCreateItem(it)) {
             btn.classList.add('is-picked');
-            toast(`“${it.name}” 항목을 넣었어요.`);
+            toast(t('search.added', { name: it.name }));
           }
         });
         results.appendChild(btn);
       });
     } catch (err) {
       results.innerHTML = '';
-      notice.textContent = err.message || '검색에 실패했어요.';
+      notice.textContent = err.message || t('search.fail');
       notice.hidden = false;
     } finally {
       $('#search-btn').disabled = false;
@@ -1224,18 +1383,18 @@
     errorEl.hidden = true;
     const title = $('#t-title').value.trim();
     if (title.length < 2 || title.length > 30) {
-      errorEl.textContent = '주제 제목은 2~30자로 적어 주세요.';
+      errorEl.textContent = t('create.errTitle');
       errorEl.hidden = false;
       return;
     }
     if (state.create.items.length < 4) {
-      errorEl.textContent = '항목은 4개 이상 넣어 주세요.';
+      errorEl.textContent = t('create.errItems');
       errorEl.hidden = false;
       return;
     }
     const tc = turnstileCfg();
     if (tc.enabled && !state.turnstile.create) {
-      errorEl.textContent = '자동 등록 방지 인증을 완료해 주세요.';
+      errorEl.textContent = t('turnstile.required');
       errorEl.hidden = false;
       return;
     }
@@ -1256,11 +1415,12 @@
         },
       });
       $('#create-modal').hidden = true;
-      toast(data.message || '새 티어 주제를 만들었어요!');
+      toast(srv(data.message) || t('create.created'));
       await openTopic(data.id);
     } catch (err) {
       const fields = err.data && err.data.fields;
-      errorEl.textContent = (fields && Object.values(fields)[0]) || err.message || '주제 만들기에 실패했어요.';
+      const fieldMsg = fields ? srv(Object.values(fields)[0]) : '';
+      errorEl.textContent = fieldMsg || err.message || t('create.fail');
       errorEl.hidden = false;
     } finally {
       btn.disabled = false;
@@ -1307,8 +1467,17 @@
       const card = ev.target.closest('.topic-card');
       if (card) openTopic(card.dataset.id);
     });
-    $$('[data-open-create]').forEach((b) => b.addEventListener('click', openCreateModal));
+    document.addEventListener('click', (ev) => {
+      const opener = ev.target.closest ? ev.target.closest('[data-open-create]') : null;
+      if (opener) openCreateModal();
+    });
     $('#open-create-top').addEventListener('click', openCreateModal);
+    $$('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-lang');
+        if (next !== state.lang) setLang(next);
+      });
+    });
     $('#back-home').addEventListener('click', () => { setUrlTopic(null); showHome(); loadTopics(); });
     document.querySelector('.brand').addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -1422,7 +1591,7 @@
       const name = input.value.trim();
       if (!name) { input.focus(); return; }
       if (addCreateItem({ name, hint: '', imageUrl: '' })) input.value = '';
-      else toast('이미 있거나 이름이 너무 길어요.');
+      else toast(t('manual.duplicate'));
     });
     $('#manual-item').addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter') { ev.preventDefault(); $('#manual-add').click(); }
@@ -1436,18 +1605,19 @@
     $('#t-submit').addEventListener('click', submitCreateTopic);
 
     window.addEventListener('popstate', () => {
-      const t = new URLSearchParams(window.location.search).get('t');
-      if (t) openTopic(t, { keepUrl: true, fromUrl: true });
+      const tk = new URLSearchParams(window.location.search).get('t');
+      if (tk) openTopic(tk, { keepUrl: true, fromUrl: true });
       else showHome();
     });
   }
 
   async function init() {
     bindEvents();
+    applyLang();
     await loadConfig();
     await loadTopics();
-    const t = new URLSearchParams(window.location.search).get('t');
-    if (t) openTopic(t, { keepUrl: true, fromUrl: true });
+    const tk = new URLSearchParams(window.location.search).get('t');
+    if (tk) openTopic(tk, { keepUrl: true, fromUrl: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

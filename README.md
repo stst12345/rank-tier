@@ -24,7 +24,8 @@
 | 댓글 & 스팸 방어 | 한줄 댓글 + 닉네임(선택) + 4자리 숫자 비밀번호(salt+SHA-256 해시 저장, 원문 미저장) 본인 삭제·신고. Turnstile(로컬 테스트 모드 `local-test-pass` 지원), 금칙어·링크 필터, 허니팟 2개, 1분 3개 제한, 신고 중복 409 |
 | `/admin` 관리자 | `ADMIN_USERNAME`+`ADMIN_PASSWORD` + HMAC 서명 HttpOnly·SameSite=Strict 쿠키(12시간). 통계(총 주제·총 제출·총 항목 점수·총 댓글·오늘 제출/댓글·최근 7일 추이·인기 주제 TOP 10·숨김/신고 대기), 댓글 관리(최신 목록·키워드/주제/상태 검색·숨김/복구/영구 삭제), 주제 관리(고정/숨김/복구/삭제) |
 | 수익화 3슬롯 placeholder | 상단 디스플레이 `TOP_SLOT=0000000001`(홈 히어로 아래), 중간 인아티클 `MID_SLOT=0000000002`(결과와 댓글 사이), 하단 멀티플렉스 `BOTTOM_SLOT=0000000003`(홈 하단). `adsense.enabled:false`이며 `app.js` `cfgSlotEnabled()` 가드로 광고 요청을 보내지 않고 점선 placeholder만 표시. DOM 흐름상 버튼·필터·드래그 영역과 겹치지 않음(테스트 검증) |
-| SEO | `<h1>` 1개, title/description/keywords/canonical/OG/Twitter, JSON-LD `WebApplication`+`FAQPage`(FAQ 6문항), `robots.txt`(`/admin`·`/api/` 차단), `sitemap.xml` 18 URL, `ads.txt`, `privacy.html`, `og-image.png`(1200×630) |
+| SEO | `<h1>` 1개, title/description/keywords/canonical/OG/Twitter, JSON-LD `WebApplication`+`FAQPage`(FAQ 6문항), `robots.txt`(`/admin`·`/api/` 차단), `sitemap.xml` 20 URL(hreflang 포함), `ads.txt`, `privacy.html`, `og-image.png`(1200×630) |
+| 다국어(EN/KR) · 글로벌 SEO | 헤더 우측 상단 `KR / EN` 토글. 언어 우선순위: ① URL `?lang=en|ko` 또는 `/en`·`/en/` 경로 ② `localStorage`(`rank_lang`) ③ `navigator.language`(ko* → ko, 그 외 en). 토글 클릭 시 전체 UI·`<html lang>`·`document.title`·`<meta description>`·OG/Twitter·canonical(`/` ↔ `/en/`)이 즉시 전환되고 주소도 `/?…` ↔ `/en/?…`(replaceState)로 바뀌며 `localStorage`에 저장. 모든 UI 크롬(내비·칩·보드 안내·PNG 저장·결과 비교·댓글·신고/삭제 모달·빈/오류/완료 메시지·푸터) 번역 + API 서버 메시지·검색 안내도 영어 대응(`i18n.js` `server` 사전). `public/en/index.html`은 `tools/build_en.py`가 `index.html`+`i18n.js`로 생성하는 정적 영어 페이지(`lang=en`, 영어 메타·JSON-LD·본문, canonical `/en/`), `public/en/privacy.html` 영어 개인정보처리방침. `index.html`/`en/index.html`·`privacy.html`에 `<link rel="alternate" hreflang="ko|en|x-default">`, `sitemap.xml`에 `xhtml:link` hreflang 반영. 공유 페이지 `/t/:id?lang=en`은 `/?t=id&lang=en`으로 언어를 전달 |
 
 ---
 
@@ -33,9 +34,12 @@
 ```
 work/rank-tier/
 ├─ public/                       # Cloudflare Pages 정적 출력
-│  ├─ index.html                 # 홈·티어표·결과·댓글·모달·FAQ·JSON-LD·애드센스 3슬롯 placeholder
-│  ├─ style.css                  # 반응형 디자인(데스크톱 1440 / 모바일 390)
-│  ├─ app.js                     # 의존성 0 프론트엔드(드래그·원터치·캔버스 PNG·공유·댓글·새 주제)
+│  ├─ index.html                 # 홈·티어표·결과·댓글·모달·FAQ·JSON-LD·애드센스 3슬롯 placeholder (한국어 기본 + data-i18n)
+│  ├─ i18n.js                    # ko/en UI 문자열 사전 + API 서버 메시지 영어 대응표
+│  ├─ en/index.html              # 영어 정적 페이지(tools/build_en.py 생성, /en/ 경로)
+│  ├─ en/privacy.html            # 영어 개인정보처리방침
+│  ├─ style.css                  # 반응형 디자인(데스크톱 1440 / 모바일 390) + KR/EN 토글
+│  ├─ app.js                     # 의존성 0 프론트엔드(드래그·원터치·캔버스 PNG·공유·댓글·새 주제·다국어 전환)
 │  ├─ privacy.html               # 개인정보처리방침(AdSense·Turnstile·D1·네이버 API 고지)
 │  ├─ admin.html / admin.css / admin.js   # /admin (noindex, 애드센스 없음)
 │  ├─ robots.txt / sitemap.xml / ads.txt / _headers / og-image.png
@@ -47,9 +51,10 @@ work/rank-tier/
 ├─ local_server.py               # 로컬 SQLite D1 에뮬레이션 + 동일 API 계약 서버
 ├─ tools/build_seed.py           # seed.sql 생성기(결정적 난수)
 ├─ tools/make_og.py              # og-image.png 생성기
-├─ tests/test_api.py             # 로컬 API 왕복 테스트 328건
-├─ tests/test_functions_js.py    # Functions JS 문법·헬퍼·패리티 검사 206건 (QuickJS)
-├─ tests/test_ui.py              # Playwright Chromium UI 종단 테스트 215건 + 스크린샷
+├─ tools/build_en.py             # public/en/index.html 영어 정적 페이지 생성기
+├─ tests/test_api.py             # 로컬 API 왕복 테스트 348건
+├─ tests/test_functions_js.py    # Functions JS 문법·헬퍼·패리티·다국어 정적 검사 239건 (QuickJS)
+├─ tests/test_ui.py              # Playwright Chromium UI 종단 테스트 307건 + 스크린샷(EN 포함)
 ├─ docs/seed-research.md         # 씨앗 구성·무료 API 키 동작 확인 메모
 ├─ screenshots/                  # UI 테스트 스크린샷(01~09, PNG 내보내기 샘플)
 ├─ wrangler.toml                 # Pages + D1 바인딩(database_id 교체 필요)
@@ -81,13 +86,15 @@ python3 tests/test_functions_js.py
 LD_LIBRARY_PATH=/workspace/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_ui.py
 ```
 
-### 검증 결과 (2026-12-18)
+### 검증 결과 (2026-12-20 — 다국어 EN/KR 적용 후)
+
+> 영어 정적 페이지를 고친 경우 `python3 tools/build_en.py`로 `public/en/index.html`을 다시 생성한다.
 
 | 테스트 | 결과 | 범위 |
 |---|---:|---|
-| `tests/test_api.py` | **328 / 328 PASS** | health/config, 씨앗 16주제·필터·정렬·검색, 상세 잠금, 제출·재제출(upsert)·평균·분포·비교, 댓글 검증·금칙어·링크·허니팟·1분 3개 제한, 비밀번호 해시·본인 삭제, 신고·중복, 새 주제 생성 검증·rate 5/시간, 항목 검색 캐시·일일 한도·stale·폴백(목 네이버/유튜브), 정적/SEO/공유 페이지, 관리자 인증(쿠키 변조·미설정 503)·대시보드·댓글/주제 관리, Turnstile 테스트 모드·siteverify 목, DB 제약 |
-| `tests/test_functions_js.py` | **206 / 206 PASS** | QuickJS JS 문법 4파일, `round1`·`tierFromAvg`·`parseGrade`·`cleanSearchTitle`·`validateComment`·`validateTopicPayload`·`gradeRowJson`·`topicCardObj`·`searchDailyLimit` 등 헬퍼, JS↔Python 라우트·메시지·상수 패리티, HTML/CSS 요건, 관리자 보안 패리티, 스키마·씨앗 수량, 클라이언트 코드 내 API 키 부재 |
-| `tests/test_ui.py` | **215 / 215 PASS** | 데스크톱 1440: SEO·광고 placeholder·광고 요청 0·필터/정렬/검색·드래그(풀→S, S→A, 풀→D)·클릭 등급 바·해제·전체 배치·제출·평균 비교(▲▼=일치 합 10)·PNG 다운로드(1080×882, >30KB)·링크 복사·navigator.share·공유 페이지·새로고침 유지·수정 제출·댓글 작성/삭제/신고/중복 오류·새 주제(검색 폴백+직접 입력+이모지)·**모바일 390px** 홈/보드/등급 바/결과/PNG/댓글/새 주제 모달(가로 오버플로 0)·관리자 로그인/통계/댓글 관리/주제 관리/로그아웃/모바일·Turnstile 로컬 테스트 모드·pageerror 0 |
+| `tests/test_api.py` | **348 / 348 PASS** | health/config, 씨앗 16주제·필터·정렬·검색, 상세 잠금, 제출·재제출(upsert)·평균·분포·비교, 댓글 검증·금칙어·링크·허니팟·1분 3개 제한, 비밀번호 해시·본인 삭제, 신고·중복, 새 주제 생성 검증·rate 5/시간, 항목 검색 캐시·일일 한도·stale·폴백(목 네이버/유튜브), 정적/SEO/공유 페이지(hreflang·`/en/`·`/en/privacy.html`·`/t/1?lang=en`), 관리자 인증(쿠키 변조·미설정 503)·대시보드·댓글/주제 관리, Turnstile 테스트 모드·siteverify 목, DB 제약 |
+| `tests/test_functions_js.py` | **239 / 239 PASS** | QuickJS JS 문법 4파일, 헬퍼, JS↔Python 라우트·메시지·상수 패리티, HTML/CSS 요건, 관리자 보안 패리티, 스키마·씨앗 수량, 클라이언트 API 키 부재, **다국어 사전 ko/en 키 일치·`t()`/`data-i18n` 키 전부 존재·영문 정적 페이지 표시문 한국어 0·hreflang/토글 요건** |
+| `tests/test_ui.py` | **307 / 307 PASS** | 데스크톱 1440: SEO·광고 placeholder·광고 요청 0·필터/정렬/검색·드래그·클릭 등급 바·제출·평균 비교·PNG 다운로드·공유·새로고침 유지·댓글/삭제/신고·새 주제·모바일 390px·관리자·Turnstile·**다국어 EN/KR(자동 감지, 토글 즉시 전환, `html lang`/제목/설명/OG/canonical, localStorage, URL `/en/`↔`/`, 새로고침 유지, `?lang=`·`/en/` 우선순위, 서버 메시지 영어, EN 모바일 390px)**·pageerror 0 |
 
 > 검증 범위: 위 테스트는 `local_server.py`(SQLite D1 에뮬레이션, 응답 계약 동일) + QuickJS 정적 검사 + 실제 Chromium에서 수행했다. Pages Functions JS 자체는 Cloudflare에서 실행되지 않았으므로(D1·Turnstile 실연동은 배포 시) JS↔Python 패리티 검사로 계약 일치를 확인했다. 무료 검색 API는 로컬 서버로 **실제 네이버 이미지 검색 호출 1회 + 캐시 확인**을 수행했다(아래 5절).
 

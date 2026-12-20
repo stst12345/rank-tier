@@ -63,13 +63,18 @@ export async function onRequest(context) {
   const title = `${row.title} 티어표 — 한국형 실시간 티어 메이커`;
   const desc = `${row.description || `${row.title} 항목 ${Number(row.item_count || 0)}개를 S부터 D까지 골라 배치하세요.`} 지금 ${Number(row.submission_count || 0)}명이 참여했어요. 내 티어표를 저장·공유하고 전체 평균 티어와 비교해 보세요!`;
   const canonical = `${SITE_URL}/t/${topicId}`;
-  const target = `/?t=${topicId}`;
+  const langRaw = (url.searchParams.get('lang') || '').trim().toLowerCase();
+  const lang = (langRaw === 'en' || langRaw === 'ko') ? langRaw : '';
+  const target = `/?t=${topicId}${lang ? `&lang=${lang}` : ''}`;
   const page = `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | 티어메이커</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canonical)}">
+<link rel="alternate" hreflang="ko" href="${esc(canonical)}">
+<link rel="alternate" hreflang="en" href="${esc(canonical)}?lang=en">
+<link rel="alternate" hreflang="x-default" href="${esc(canonical)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="티어메이커">
 <meta property="og:locale" content="ko_KR">

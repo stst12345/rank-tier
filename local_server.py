@@ -759,7 +759,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         m = re.fullmatch(r"/t/([A-Za-z0-9_-]+)/?", path)
         if m:
-            self.serve_share_page(m.group(1))
+            self.serve_share_page(m.group(1), parsed.query)
             return
         super().do_GET()
 
@@ -785,7 +785,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
-    def serve_share_page(self, key: str):
+    def serve_share_page(self, key: str, query: str = ""):
         conn = self.conn()
         try:
             row = find_topic(conn, key)
@@ -798,7 +798,9 @@ class Handler(SimpleHTTPRequestHandler):
         title = f"{row['title']} 티어표 — 한국형 실시간 티어 메이커"
         desc = f"{(row['description'] or (row['title'] + ' 항목을 S부터 D까지 골라 배치하세요.'))} 지금 {int(row['submission_count'] or 0)}명이 참여했어요. 내 티어표를 저장·공유하고 전체 평균 티어와 비교해 보세요!"
         canonical = f"{SITE_URL}/t/{tid}"
-        target = f"/?t={tid}"
+        lang_raw = ((urllib.parse.parse_qs(query).get("lang") or [""])[0] or "").strip().lower()
+        lang = lang_raw if lang_raw in ("en", "ko") else ""
+        target = f"/?t={tid}" + (f"&lang={lang}" if lang else "")
         e = html.escape
         page = f"""<!doctype html>
 <html lang="ko"><head>
@@ -806,6 +808,9 @@ class Handler(SimpleHTTPRequestHandler):
 <title>{e(title)} | 티어메이커</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canonical)}">
+<link rel="alternate" hreflang="ko" href="{e(canonical)}">
+<link rel="alternate" hreflang="en" href="{e(canonical)}?lang=en">
+<link rel="alternate" hreflang="x-default" href="{e(canonical)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="티어메이커">
 <meta property="og:locale" content="ko_KR">

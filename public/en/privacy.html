@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy | TierMaker</title>
+<meta name="description" content="Privacy Policy for TierMaker (rank.1yeol.com) — no sign-up, an anonymous participant key, hashed comment passwords, and notices for Cloudflare D1, Turnstile, and Google AdSense.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://rank.1yeol.com/en/privacy.html">
+<link rel="alternate" hreflang="ko" href="https://rank.1yeol.com/privacy.html">
+<link rel="alternate" hreflang="en" href="https://rank.1yeol.com/en/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://rank.1yeol.com/privacy.html">
+<style>
+  body{margin:0;font-family:"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;background:#fff7e8;color:#1b1a17;line-height:1.7}
+  .wrap{max-width:820px;margin:0 auto;padding:34px 18px 60px}
+  h1{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:0 0 6px}
+  h2{font-size:18px;font-weight:900;margin:26px 0 8px;padding-top:14px;border-top:2px dashed #d8ccb5}
+  p,li{font-size:14.5px;color:#3a362f}
+  .top{background:#fffdf8;border:2.5px solid #1b1a17;border-radius:18px;box-shadow:4px 4px 0 #1b1a17;padding:20px 22px;margin-bottom:8px}
+  .top p{margin:4px 0 0;color:#6d6457;font-size:13.5px}
+  a{color:#1b1a17;font-weight:700}
+  .back{display:inline-block;margin-top:24px;border:2px solid #1b1a17;border-radius:999px;padding:9px 16px;text-decoration:none;background:#ffd84d;box-shadow:2px 2px 0 #1b1a17;font-weight:800;font-size:14px}
+  ul{padding-left:20px}
+  .lang{float:right;font-size:13px;font-weight:800;border:2px solid #1b1a17;border-radius:999px;padding:4px 12px;background:#fffdf8;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="lang" href="/privacy.html" hreflang="ko" lang="ko">한국어</a>
+    <h1>Privacy Policy</h1>
+    <p>TierMaker (https://rank.1yeol.com) · Effective 2026-12-18</p>
+  </div>
+
+  <h2>1. Information we collect and why</h2>
+  <p>TierMaker is an anonymous service: no sign-up, login, email address, or phone number is required.</p>
+  <ul>
+    <li><strong>Anonymous participant key</strong>: a random value (<code>rank_voter_id</code>) stored in your browser's <code>localStorage</code>. It is used only to prevent the same person from submitting twice or reporting twice on the same topic. The server stores it hashed.</li>
+    <li><strong>Tier list submissions</strong>: item grades (S–D) and submission time are stored in a Cloudflare D1 database to calculate the community average tier.</li>
+    <li><strong>Comments</strong>: the nickname you enter (or "Anonymous" if left blank), comment text, and a hash of your 4-digit numeric password (the plain password is never stored; random salt + SHA-256). The password is only used to confirm deletion of your own comment.</li>
+    <li><strong>Connection information</strong>: to block spam and flooding, a hash (first 32 characters of SHA-256) of your IP address combined with your participant key is used only for rate limiting. The raw IP address is not stored separately.</li>
+  </ul>
+
+  <h2>2. Third-party services</h2>
+  <ul>
+    <li><strong>Cloudflare</strong>: Cloudflare Pages (hosting), D1 (database), and Turnstile (bot protection). Turnstile runs when posting comments or creating new topics, and Cloudflare's privacy policy applies.</li>
+    <li><strong>Google AdSense</strong>: ads are displayed to support the service. Google and its partners may use cookies to serve ads, and you can opt out of personalized ads in Google Ads Settings. Ads are placed only in areas separate from the content, buttons, and tier-list controls.</li>
+    <li><strong>Naver Search API · YouTube Data API</strong>: used only to fetch items and images by keyword when creating a new tier topic. Your search terms and results are stored in a cache table to reduce repeated external API calls. API keys are kept only in server-side (Cloudflare Pages Functions) environment variables and are never sent to the browser.</li>
+  </ul>
+
+  <h2>3. Retention</h2>
+  <p>Tier submissions and comments are kept while the service operates. Authors can delete their own comments with their 4-digit password, and the operator can hide or permanently delete reported comments. The search cache expires after 7 days, and rate-limit records are kept only briefly.</p>
+
+  <h2>4. Your rights</h2>
+  <ul>
+    <li>If you clear your browser's <code>localStorage</code>, a new anonymous participant key is created and you are treated as a new participant.</li>
+    <li>You can delete your own comment with the 4-digit password set when posting, and you can report other people's comments to the operator with the "Report" button.</li>
+    <li>Tier list image (PNG) export is generated entirely inside your browser; the image file is never uploaded to a server.</li>
+  </ul>
+
+  <h2>5. Contact</h2>
+  <p>Privacy-related inquiries are received through the admin page (<a href="/admin" rel="nofollow">/admin</a>) reviewed by the site operator or through the service's operating channel.</p>
+
+  <a class="back" href="/en/">← Back to TierMaker home</a>
+</div>
+</body>
+</html>
