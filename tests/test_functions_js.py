@@ -268,7 +268,8 @@ def main():
     check_true("style.css 티어 색·등급바·모바일", all(x in css_src for x in [".tier-row.tier-S", ".grade-bar", "@media (max-width: 680px)", ".avg-card", ".ad-slot"]))
     check_true("style.css 미배치 풀 영역", ".tier-pool .pool-label" in css_src and ".tier-pool .tier-items" in css_src)
     check_true("robots /admin 차단", "Disallow: /admin" in robots and "Sitemap: https://rank.1yeol.com/sitemap.xml" in robots)
-    check("sitemap URL 20개", sitemap.count("<url>"), 20)
+    check("sitemap URL 4개", sitemap.count("<url>"), 4)
+    check_true("sitemap /t/·.html 없음", "/t/" not in sitemap and "privacy.html" not in sitemap)
     check_true("sitemap hreflang", 'xmlns:xhtml="http://www.w3.org/1999/xhtml"' in sitemap and sitemap.count('hreflang="en"') >= 4 and sitemap.count('hreflang="x-default"') >= 4)
     check_true("privacy 고지 4종", all(x in privacy for x in ["AdSense", "Turnstile", "D1", "네이버 검색 API", "rank.1yeol.com"]))
 
@@ -312,7 +313,7 @@ def main():
     en_visible_ko = [ln.strip() for ln in en_src.splitlines() if re.search(r"[가-힣]", ln) and "<!--" not in ln and "/*" not in ln and "디스플레이" not in ln and "인아티클" not in ln and "멀티플렉스" not in ln]
     check_true("en/index.html 표시 문자열 한국어 없음", not en_visible_ko, str(en_visible_ko[:2]))
     check_true("en/index.html 영어 본문 샘플", all(x in en_src for x in ["One drag, one tap.", "Popular tier topics right now", "Save as PNG", "Post comment", "Submit report", "Privacy Policy"]))
-    check_true("en/privacy.html", '<html lang="en">' in en_privacy and "Privacy Policy" in en_privacy and 'hreflang="ko" href="https://rank.1yeol.com/privacy.html"' in en_privacy)
+    check_true("en/privacy.html", '<html lang="en">' in en_privacy and "Privacy Policy" in en_privacy and 'hreflang="ko" href="https://rank.1yeol.com/privacy"' in en_privacy)
     check_true("build_en.py 생성기", (ROOT / "tools/build_en.py").exists() and "public/en/index.html" in (ROOT / "tools/build_en.py").read_text(encoding="utf-8"))
 
     print("\n[6. 관리자(/admin) · 보안 패리티]")
